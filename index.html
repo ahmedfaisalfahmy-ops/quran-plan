@@ -545,6 +545,10 @@ footer a{color:var(--ink2)}
     });
   });
   var byKey = {}; V.forEach(function (v) { byKey[v.k] = v; });
+  V.forEach(function (v) {
+    var tot = 0; P.days.forEach(function (d) { if (d.surah === v.surah) tot = Math.max(tot, d.to); });
+    v.count = tot;
+  });
 
   /* ---------- storage ---------- */
   var KEY = "hifz-sama-v1";
@@ -562,7 +566,7 @@ footer a{color:var(--ink2)}
   /* ---------- text matching ---------- */
   var DIA = /[\u064B-\u0652\u0653-\u0655\u0670\u0640\u06D6-\u06ED\u06E1\u06E2\u06E5-\u06E8]/g;
   function norm(w) {
-    return String(w).replace(DIA, "")
+    return String(w).replace(/\u0670/g, "\u0627").replace(DIA, "")
       .replace(/[\u0623\u0625\u0622\u0671\u0627\u0670]/g, "\u0627")
       .replace(/\u0649/g, "\u064A").replace(/\u0626/g, "\u064A")
       .replace(/\u0624/g, "\u0648").replace(/\u0629/g, "\u0647")
@@ -588,7 +592,7 @@ footer a{color:var(--ink2)}
     if (Math.abs(a.length - b.length) > Math.max(2, Math.round(L * 0.4))) return false;
     var s = 1 - lev(a, b) / L;
     var m = Math.min(a.length, b.length);
-    return s >= (m <= 3 ? 0.9 : 0.7);
+    return s >= (m <= 3 ? 0.85 : 0.7);
   }
   function align(target, spoken) {
     var n = target.length, m = spoken.length, i, j;
@@ -704,7 +708,7 @@ footer a{color:var(--ink2)}
     var total = V.length, done = okCount();
     var head = '<div class="today-top"><span class="daytag">تسميع · سورة ' + esc(v.surah) + "</span>" +
       '<span class="daytag" style="background:#f6f1ee">أتقنت ' + ar(done) + " من " + ar(total) + "</span></div>" +
-      '<div class="portion">الآية ' + ar(+k.split(":")[1]) + "<small>" + esc(v.k) + "</small></div>" +
+      '<div class="portion">سورة ' + esc(v.surah) + "<small>الآية " + ar(+k.split(":")[1]) + " من " + ar(v.count) + "</small></div>" +
       '<div class="verses">' + verseHTML(v) + "</div>";
 
     var body;
