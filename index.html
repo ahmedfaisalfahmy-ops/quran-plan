@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة حفظ القرآن والتجويد — برنامج متابعة</title>
+<meta name="description" content="برنامج متابعة لحفظ القرآن الكريم مع أحكام التلاوة والتجويد: ورد صغير ثابت كل يوم، مراجعة منتظمة، وتلاوة المنشاوي لكل آية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#f4efec; --page:#ffffff; --ink:#251f21; --ink2:#6b6467; --ink3:#9a9496;
+  --hair:#eae9ea; --teal:#3f7d6f; --teal-soft:#eaf2ef; --teal-line:#cfe2db;
+  --warn:#8a5a1f; --warn-soft:#fbf3e6; --red:#b3373f;
+  --quran:"Noto Naskh Arabic","Traditional Arabic","Scheherazade New",serif;
+  --ui:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:var(--ui);font-weight:400;line-height:1.7;font-size:16px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 96px}
+a{color:var(--teal)}
+button{font-family:inherit}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.35}
+p{margin:0}
+.card{background:var(--page);border-radius:var(--r);padding:20px;box-shadow:0 1px 2px rgba(37,31,33,.04),0 8px 24px rgba(37,31,33,.05)}
+.eyebrow{font-size:.78rem;letter-spacing:.02em;color:var(--ink2);font-weight:500}
+.muted{color:var(--ink2)}
+.small{font-size:.85rem}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;background:rgba(244,239,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.top-in{max-width:880px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:700;font-size:.95rem;white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:99px;background:#e6dfda;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .35s ease}
+.count{font-size:.8rem;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{padding:28px 4px 18px}
+.hero h1{font-size:1.75rem;letter-spacing:-.01em}
+.hero p{margin-top:10px;color:var(--ink2);max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:var(--page);border:1px solid var(--hair);border-radius:99px;padding:6px 12px;font-size:.8rem;color:var(--ink2)}
+.chip b{color:var(--ink);font-weight:600}
+
+/* sections */
+section{margin-top:22px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 4px 10px}
+.sec-head h2{font-size:1.15rem}
+.sec-head span{font-size:.8rem;color:var(--ink2)}
+
+/* today card */
+.today-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.daytag{display:inline-flex;align-items:center;gap:8px;background:var(--teal-soft);color:var(--teal);border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:600}
+.portion{font-size:1.25rem;font-weight:700;margin-top:12px}
+.portion small{font-weight:400;color:var(--ink2);font-size:.85rem;margin-inline-start:8px}
+.verses{margin-top:14px;border-top:1px solid var(--hair)}
+.v{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:14px 0;border-bottom:1px solid var(--hair)}
+.v.on{background:var(--teal-soft);border-radius:12px;padding:14px 10px;margin:0 -10px}
+.v .txt{font-family:var(--quran);font-size:1.6rem;line-height:2.15;letter-spacing:0;word-spacing:.06em}
+.v .num{font-family:var(--quran);font-size:.9rem;color:var(--teal);border:1px solid var(--teal-line);border-radius:99px;width:34px;height:34px;display:grid;place-items:center;margin-top:6px}
+.v mark{background:#fdf3d3;color:inherit;border-radius:4px;padding:0 2px}
+.play{appearance:none;border:1px solid var(--teal-line);background:var(--page);color:var(--teal);border-radius:99px;min-width:44px;height:44px;display:grid;place-items:center;cursor:pointer;font-size:1rem;transition:background .15s,transform .1s}
+.play:hover{background:var(--teal-soft)}
+.play:active{transform:scale(.96)}
+.play svg{width:16px;height:16px;fill:currentColor}
+
+/* player controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.btn{appearance:none;border:1px solid var(--hair);background:var(--page);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.9rem;font-weight:500;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:#d9d3d0}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.btn.primary:hover{background:#376f63}
+.btn.ghost{background:transparent}
+.btn[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.rep{display:inline-flex;border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.rep button{border:0;background:var(--page);padding:10px 12px;font-size:.85rem;cursor:pointer;color:var(--ink2);min-height:44px}
+.rep button[aria-pressed="true"]{background:var(--teal-soft);color:var(--teal);font-weight:600}
+
+/* steps */
+.steps{margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr auto;gap:10px;padding:9px 0;border-top:1px dashed var(--hair);font-size:.93rem}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:99px;background:var(--teal-soft);color:var(--teal);font-size:.78rem;font-weight:600;display:grid;place-items:center;margin-top:2px}
+.steps .min{color:var(--ink3);font-size:.78rem;white-space:nowrap;margin-top:4px}
+
+/* rule box */
+.rule{margin-top:16px;background:#fbfaf9;border:1px solid var(--hair);border-radius:14px;padding:14px}
+.rule h3{font-size:.98rem;display:flex;gap:8px;align-items:center}
+.rule h3 em{font-style:normal;font-size:.72rem;background:var(--page);border:1px solid var(--hair);color:var(--ink2);border-radius:99px;padding:2px 8px;font-weight:500}
+.rule p{margin-top:8px;font-size:.92rem;color:#3d3739}
+.ex{margin-top:12px;border-top:1px solid var(--hair);padding-top:12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.ex .q{font-family:var(--quran);font-size:1.4rem;line-height:2}
+.ex .k{font-size:.75rem;color:var(--ink3);margin-top:2px}
+
+/* weeks */
+.week{background:var(--page);border-radius:14px;margin-bottom:10px;border:1px solid var(--hair);overflow:hidden}
+.week>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.week>summary::-webkit-details-marker{display:none}
+.week>summary .wt{font-weight:600;font-size:.95rem}
+.week>summary .ws{font-size:.78rem;color:var(--ink2);margin-top:2px}
+.week>summary .wprog{margin-inline-start:auto;font-size:.78rem;color:var(--teal);background:var(--teal-soft);border-radius:99px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.week[open]>summary{border-bottom:1px solid var(--hair)}
+.days{padding:6px 8px 10px}
+.dayrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 8px;border-radius:10px;cursor:pointer;border:0;background:transparent;width:100%;text-align:right;font-size:.9rem}
+.dayrow:hover{background:#faf8f7}
+.dayrow .dn{width:22px;height:22px;border-radius:99px;border:1.5px solid #d8d2cf;display:grid;place-items:center;font-size:.7rem;color:var(--ink3)}
+.dayrow.done .dn{background:var(--teal);border-color:var(--teal);color:#fff}
+.dayrow .ds{color:var(--ink3);font-size:.76rem}
+.dayrow .dt{font-weight:500}
+.dayrow.sel{background:var(--teal-soft)}
+
+/* rules list */
+.rcard{background:var(--page);border:1px solid var(--hair);border-radius:14px;padding:16px;margin-bottom:10px}
+.rcard h3{font-size:.98rem}
+.rcard .wn{font-size:.72rem;color:var(--teal);font-weight:600;background:var(--teal-soft);border-radius:99px;padding:2px 9px;display:inline-block;margin-bottom:8px}
+.rcard p{font-size:.9rem;color:#3d3739;margin-top:6px}
+
+/* misc */
+.grid2{display:grid;gap:12px}
+.box{background:var(--page);border:1px solid var(--hair);border-radius:14px;padding:16px}
+.box h3{font-size:.95rem}
+.box p,.box li{font-size:.9rem;color:#3d3739}
+.box ul{margin:8px 0 0;padding-inline-start:18px}
+.box li{margin:6px 0}
+.warn{background:var(--warn-soft);border-color:#efe0c8}
+.warn h3{color:var(--warn)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--hair);color:var(--ink3);font-size:.78rem;line-height:1.9}
+footer a{color:var(--ink2)}
+
+/* toast */
+.toast{position:fixed;inset-inline:0;bottom:18px;display:flex;justify-content:center;pointer-events:none;z-index:50}
+.toast div{background:#251f21;color:#fff;border-radius:99px;padding:10px 18px;font-size:.85rem;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.toast.on div{opacity:1;transform:none}
+
+.tabs{display:flex;gap:8px;margin:4px 4px 0;background:#eae3de;padding:4px;border-radius:14px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 8px;font-size:.92rem;font-weight:600;color:var(--ink2);cursor:pointer;min-height:44px}
+.tabs button[aria-pressed="true"]{background:var(--page);color:var(--ink);box-shadow:0 1px 3px rgba(37,31,33,.08)}
+.samaword{display:inline-block;border-radius:6px;padding:0 2px;transition:background .15s}
+.samaword.miss{background:#fdeaea;color:#a5313a;text-decoration:underline;text-decoration-color:#e3a3a8}
+.samaword.hit{background:#eef7f4}
+.recstate{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--ink2);margin-top:12px}
+.dot{width:9px;height:9px;border-radius:99px;background:#cfc8c5}
+.dot.live{background:#d24b4b;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.transcript{margin-top:10px;font-family:var(--quran);font-size:1.15rem;line-height:1.9;background:#fbfaf9;border:1px solid var(--hair);border-radius:12px;padding:10px 12px;min-height:44px;color:#3d3739}
+.tries{font-size:.78rem;color:var(--ink3);margin-top:6px}
+
+@media (min-width:760px){
+  .wrap{padding:0 24px 96px}
+  .hero h1{font-size:2.15rem}
+  .card{padding:26px}
+  .v .txt{font-size:1.85rem}
+  .grid2{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand">حفظ القرآن</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="count" id="count">٠ / ٦٠</div>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>خطة حفظ القرآن والتجويد</h1>
+    <p>برنامج متابعة لمن يجد الحفظ صعبًا: ورد صغير ثابت كل يوم، مراجعة لا تُهمَل، وقاعدة تجويد واحدة تُطبَّق على وردك. خمسة أيام حفظ، ويوم مراجعة، ويوم سماع وراحة.</p>
+    <div class="chips">
+      <div class="chip"><b>١٢</b> أسبوعًا</div>
+      <div class="chip"><b>٦٠</b> وردًا</div>
+      <div class="chip"><b>١٥</b> دقيقة يوميًا</div>
+      <div class="chip">تلاوة <b>المنشاوي</b></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="plan" aria-pressed="true">البرنامج</button>
+    <button data-view="sama" aria-pressed="false">التسميع</button>
+  </nav>
+
+  <div id="view-plan">
+  <section id="today">
+    <div class="card" id="todayCard"></div>
+  </section>
+
+  <section id="weeks">
+    <div class="sec-head"><h2>الأسابيع</h2><span>اضغط على اليوم ليفتح ورده</span></div>
+    <div id="weeksList"></div>
+  </section>
+
+  <section id="review">
+    <div class="sec-head"><h2>المراجعة</h2><span>الجزء الذي يُهمَل فيُضيع كل شيء</span></div>
+    <div class="grid2" id="reviewBoxes"></div>
+  </section>
+
+  <section id="slip">
+    <div class="sec-head"><h2>لو اليوم ما مشيش</h2><span>الخطة مبنية على أن هذا سيحدث</span></div>
+    <div class="grid2" id="slipBoxes"></div>
+  </section>
+
+  <section id="rules">
+    <div class="sec-head"><h2>قواعد التجويد</h2><span>قاعدة كل أسبوع، مع مثال من وردك</span></div>
+    <div id="rulesList"></div>
+  </section>
+
+  <section id="support">
+    <div class="sec-head"><h2>دروس مساندة</h2><span>تُقرأ مرة واحدة، وتُراجَع عند الحاجة</span></div>
+    <div id="supportList"></div>
+  </section>
+
+  </div>
+
+  <div id="view-sama" hidden>
+    <section id="sama">
+      <div class="card" id="samaCard"></div>
+    </section>
+    <section>
+      <div class="sec-head"><h2>ما تفعله هذه الصفحة وما لا تفعله</h2></div>
+      <div class="grid2" id="samaNotes"></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>النص القرآني: مصحف المدينة، رواية حفص عن عاصم، مأخوذ من واجهة Quran.com. التلاوة: الشيخ محمد صديق المنشاوي، مرتَّل، من أرشيف EveryAyah.</p>
+    <p>أُعدّ البرنامج في ١٨ ديسمبر ٢٠٢٦. علامات الإنجاز تُحفظ على هذا الجهاز فقط، ولا تُرسَل إلى أي مكان.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast"><div id="toastText"></div></div>
+
+<script>window.PLAN = {"days": [{"id": "w1d1", "week": 1, "day": 1, "kind": "new", "surah": 1, "surahName": "الفاتحة", "from": 1, "to": 4, "verses": [{"k": "1:1", "t": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"}, {"k": "1:2", "t": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ"}, {"k": "1:3", "t": "ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"}, {"k": "1:4", "t": "مَـٰلِكِ يَوْمِ ٱلدِّينِ"}]}, {"id": "w1d2", "week": 1, "day": 2, "kind": "new", "surah": 1, "surahName": "الفاتحة", "from": 5, "to": 7, "verses": [{"k": "1:5", "t": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"}, {"k": "1:6", "t": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ"}, {"k": "1:7", "t": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"}]}, {"id": "w1d3", "week": 1, "day": 3, "kind": "new", "surah": 114, "surahName": "الناس", "from": 1, "to": 6, "verses": [{"k": "114:1", "t": "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ"}, {"k": "114:2", "t": "مَلِكِ ٱلنَّاسِ"}, {"k": "114:3", "t": "إِلَـٰهِ ٱلنَّاسِ"}, {"k": "114:4", "t": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ"}, {"k": "114:5", "t": "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ"}, {"k": "114:6", "t": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ"}]}, {"id": "w1d4", "week": 1, "day": 4, "kind": "new", "surah": 113, "surahName": "الفلق", "from": 1, "to": 5, "verses": [{"k": "113:1", "t": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ"}, {"k": "113:2", "t": "مِن شَرِّ مَا خَلَقَ"}, {"k": "113:3", "t": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ"}, {"k": "113:4", "t": "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ"}, {"k": "113:5", "t": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"}]}, {"id": "w1d5", "week": 1, "day": 5, "kind": "new", "surah": 112, "surahName": "الإخلاص", "from": 1, "to": 4, "verses": [{"k": "112:1", "t": "قُلْ هُوَ ٱللَّهُ أَحَدٌ"}, {"k": "112:2", "t": "ٱللَّهُ ٱلصَّمَدُ"}, {"k": "112:3", "t": "لَمْ يَلِدْ وَلَمْ يُولَدْ"}, {"k": "112:4", "t": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ"}]}, {"id": "w2d1", "week": 2, "day": 1, "kind": "new", "surah": 111, "surahName": "المسد", "from": 1, "to": 5, "verses": [{"k": "111:1", "t": "تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ"}, {"k": "111:2", "t": "مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ"}, {"k": "111:3", "t": "سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ"}, {"k": "111:4", "t": "وَٱمْرَأَتُهُۥ حَمَّالَةَ ٱلْحَطَبِ"}, {"k": "111:5", "t": "فِى جِيدِهَا حَبْلٌ مِّن مَّسَدٍۭ"}]}, {"id": "w2d2", "week": 2, "day": 2, "kind": "new", "surah": 110, "surahName": "النصر", "from": 1, "to": 3, "verses": [{"k": "110:1", "t": "إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ"}, {"k": "110:2", "t": "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًا"}, {"k": "110:3", "t": "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا"}]}, {"id": "w2d3", "week": 2, "day": 3, "kind": "new", "surah": 109, "surahName": "الكافرون", "from": 1, "to": 6, "verses": [{"k": "109:1", "t": "قُلْ يَـٰٓأَيُّهَا ٱلْكَـٰفِرُونَ"}, {"k": "109:2", "t": "لَآ أَعْبُدُ مَا تَعْبُدُونَ"}, {"k": "109:3", "t": "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ"}, {"k": "109:4", "t": "وَلَآ أَنَا۠ عَابِدٌ مَّا عَبَدتُّمْ"}, {"k": "109:5", "t": "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ"}, {"k": "109:6", "t": "لَكُمْ دِينُكُمْ وَلِىَ دِينِ"}]}, {"id": "w2d4", "week": 2, "day": 4, "kind": "new", "surah": 108, "surahName": "الكوثر", "from": 1, "to": 3, "verses": [{"k": "108:1", "t": "إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ"}, {"k": "108:2", "t": "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ"}, {"k": "108:3", "t": "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ"}]}, {"id": "w2d5", "week": 2, "day": 5, "kind": "new", "surah": 107, "surahName": "الماعون", "from": 1, "to": 4, "verses": [{"k": "107:1", "t": "أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ"}, {"k": "107:2", "t": "فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ"}, {"k": "107:3", "t": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ"}, {"k": "107:4", "t": "فَوَيْلٌ لِّلْمُصَلِّينَ"}]}, {"id": "w3d1", "week": 3, "day": 1, "kind": "new", "surah": 107, "surahName": "الماعون", "from": 5, "to": 7, "verses": [{"k": "107:5", "t": "ٱلَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ"}, {"k": "107:6", "t": "ٱلَّذِينَ هُمْ يُرَآءُونَ"}, {"k": "107:7", "t": "وَيَمْنَعُونَ ٱلْمَاعُونَ"}]}, {"id": "w3d2", "week": 3, "day": 2, "kind": "new", "surah": 106, "surahName": "قريش", "from": 1, "to": 4, "verses": [{"k": "106:1", "t": "لِإِيلَـٰفِ قُرَيْشٍ"}, {"k": "106:2", "t": "إِۦلَـٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ"}, {"k": "106:3", "t": "فَلْيَعْبُدُوا۟ رَبَّ هَـٰذَا ٱلْبَيْتِ"}, {"k": "106:4", "t": "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍ وَءَامَنَهُم مِّنْ خَوْفٍۭ"}]}, {"id": "w3d3", "week": 3, "day": 3, "kind": "new", "surah": 105, "surahName": "الفيل", "from": 1, "to": 5, "verses": [{"k": "105:1", "t": "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَـٰبِ ٱلْفِيلِ"}, {"k": "105:2", "t": "أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍ"}, {"k": "105:3", "t": "وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ"}, {"k": "105:4", "t": "تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ"}, {"k": "105:5", "t": "فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍۭ"}]}, {"id": "w3d4", "week": 3, "day": 4, "kind": "new", "surah": 104, "surahName": "الهمزة", "from": 1, "to": 5, "verses": [{"k": "104:1", "t": "وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ"}, {"k": "104:2", "t": "ٱلَّذِى جَمَعَ مَالًا وَعَدَّدَهُۥ"}, {"k": "104:3", "t": "يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ"}, {"k": "104:4", "t": "كَلَّا ۖ لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ"}, {"k": "104:5", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلْحُطَمَةُ"}]}, {"id": "w3d5", "week": 3, "day": 5, "kind": "new", "surah": 104, "surahName": "الهمزة", "from": 6, "to": 9, "verses": [{"k": "104:6", "t": "نَارُ ٱللَّهِ ٱلْمُوقَدَةُ"}, {"k": "104:7", "t": "ٱلَّتِى تَطَّلِعُ عَلَى ٱلْأَفْـِٔدَةِ"}, {"k": "104:8", "t": "إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌ"}, {"k": "104:9", "t": "فِى عَمَدٍ مُّمَدَّدَةٍۭ"}]}, {"id": "w4d1", "week": 4, "day": 1, "kind": "new", "surah": 103, "surahName": "العصر", "from": 1, "to": 3, "verses": [{"k": "103:1", "t": "وَٱلْعَصْرِ"}, {"k": "103:2", "t": "إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ"}, {"k": "103:3", "t": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ"}]}, {"id": "w4d2", "week": 4, "day": 2, "kind": "new", "surah": 102, "surahName": "التكاثر", "from": 1, "to": 4, "verses": [{"k": "102:1", "t": "أَلْهَىٰكُمُ ٱلتَّكَاثُرُ"}, {"k": "102:2", "t": "حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ"}, {"k": "102:3", "t": "كَلَّا سَوْفَ تَعْلَمُونَ"}, {"k": "102:4", "t": "ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ"}]}, {"id": "w4d3", "week": 4, "day": 3, "kind": "new", "surah": 102, "surahName": "التكاثر", "from": 5, "to": 8, "verses": [{"k": "102:5", "t": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ"}, {"k": "102:6", "t": "لَتَرَوُنَّ ٱلْجَحِيمَ"}, {"k": "102:7", "t": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ"}, {"k": "102:8", "t": "ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ"}]}, {"id": "w4d4", "week": 4, "day": 4, "kind": "new", "surah": 101, "surahName": "القارعة", "from": 1, "to": 6, "verses": [{"k": "101:1", "t": "ٱلْقَارِعَةُ"}, {"k": "101:2", "t": "مَا ٱلْقَارِعَةُ"}, {"k": "101:3", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلْقَارِعَةُ"}, {"k": "101:4", "t": "يَوْمَ يَكُونُ ٱلنَّاسُ كَٱلْفَرَاشِ ٱلْمَبْثُوثِ"}, {"k": "101:5", "t": "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ"}, {"k": "101:6", "t": "فَأَمَّا مَن ثَقُلَتْ مَوَٰزِينُهُۥ"}]}, {"id": "w4d5", "week": 4, "day": 5, "kind": "new", "surah": 101, "surahName": "القارعة", "from": 7, "to": 11, "verses": [{"k": "101:7", "t": "فَهُوَ فِى عِيشَةٍ رَّاضِيَةٍ"}, {"k": "101:8", "t": "وَأَمَّا مَنْ خَفَّتْ مَوَٰزِينُهُۥ"}, {"k": "101:9", "t": "فَأُمُّهُۥ هَاوِيَةٌ"}, {"k": "101:10", "t": "وَمَآ أَدْرَىٰكَ مَا هِيَهْ"}, {"k": "101:11", "t": "نَارٌ حَامِيَةٌۢ"}]}, {"id": "w5d1", "week": 5, "day": 1, "kind": "new", "surah": 100, "surahName": "العاديات", "from": 1, "to": 6, "verses": [{"k": "100:1", "t": "وَٱلْعَـٰدِيَـٰتِ ضَبْحًا"}, {"k": "100:2", "t": "فَٱلْمُورِيَـٰتِ قَدْحًا"}, {"k": "100:3", "t": "فَٱلْمُغِيرَٰتِ صُبْحًا"}, {"k": "100:4", "t": "فَأَثَرْنَ بِهِۦ نَقْعًا"}, {"k": "100:5", "t": "فَوَسَطْنَ بِهِۦ جَمْعًا"}, {"k": "100:6", "t": "إِنَّ ٱلْإِنسَـٰنَ لِرَبِّهِۦ لَكَنُودٌ"}]}, {"id": "w5d2", "week": 5, "day": 2, "kind": "new", "surah": 100, "surahName": "العاديات", "from": 7, "to": 11, "verses": [{"k": "100:7", "t": "وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ"}, {"k": "100:8", "t": "وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ"}, {"k": "100:9", "t": "۞ أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ"}, {"k": "100:10", "t": "وَحُصِّلَ مَا فِى ٱلصُّدُورِ"}, {"k": "100:11", "t": "إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍ لَّخَبِيرٌۢ"}]}, {"id": "w5d3", "week": 5, "day": 3, "kind": "new", "surah": 99, "surahName": "الزلزلة", "from": 1, "to": 4, "verses": [{"k": "99:1", "t": "إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا"}, {"k": "99:2", "t": "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا"}, {"k": "99:3", "t": "وَقَالَ ٱلْإِنسَـٰنُ مَا لَهَا"}, {"k": "99:4", "t": "يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا"}]}, {"id": "w5d4", "week": 5, "day": 4, "kind": "new", "surah": 99, "surahName": "الزلزلة", "from": 5, "to": 8, "verses": [{"k": "99:5", "t": "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا"}, {"k": "99:6", "t": "يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَـٰلَهُمْ"}, {"k": "99:7", "t": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ"}, {"k": "99:8", "t": "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ"}]}, {"id": "w5d5", "week": 5, "day": 5, "kind": "new", "surah": 98, "surahName": "البينة", "from": 1, "to": 4, "verses": [{"k": "98:1", "t": "لَمْ يَكُنِ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَـٰبِ وَٱلْمُشْرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ ٱلْبَيِّنَةُ"}, {"k": "98:2", "t": "رَسُولٌ مِّنَ ٱللَّهِ يَتْلُوا۟ صُحُفًا مُّطَهَّرَةً"}, {"k": "98:3", "t": "فِيهَا كُتُبٌ قَيِّمَةٌ"}, {"k": "98:4", "t": "وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَـٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ"}]}, {"id": "w6d1", "week": 6, "day": 1, "kind": "new", "surah": 98, "surahName": "البينة", "from": 5, "to": 8, "verses": [{"k": "98:5", "t": "وَمَآ أُمِرُوٓا۟ إِلَّا لِيَعْبُدُوا۟ ٱللَّهَ مُخْلِصِينَ لَهُ ٱلدِّينَ حُنَفَآءَ وَيُقِيمُوا۟ ٱلصَّلَوٰةَ وَيُؤْتُوا۟ ٱلزَّكَوٰةَ ۚ وَذَٰلِكَ دِينُ ٱلْقَيِّمَةِ"}, {"k": "98:6", "t": "إِنَّ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَـٰبِ وَٱلْمُشْرِكِينَ فِى نَارِ جَهَنَّمَ خَـٰلِدِينَ فِيهَآ ۚ أُو۟لَـٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ"}, {"k": "98:7", "t": "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ أُو۟لَـٰٓئِكَ هُمْ خَيْرُ ٱلْبَرِيَّةِ"}, {"k": "98:8", "t": "جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّـٰتُ عَدْنٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَـٰرُ خَـٰلِدِينَ فِيهَآ أَبَدًا ۖ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ۚ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ"}]}, {"id": "w6d2", "week": 6, "day": 2, "kind": "new", "surah": 97, "surahName": "القدر", "from": 1, "to": 5, "verses": [{"k": "97:1", "t": "إِنَّآ أَنزَلْنَـٰهُ فِى لَيْلَةِ ٱلْقَدْرِ"}, {"k": "97:2", "t": "وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ"}, {"k": "97:3", "t": "لَيْلَةُ ٱلْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ"}, {"k": "97:4", "t": "تَنَزَّلُ ٱلْمَلَـٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ"}, {"k": "97:5", "t": "سَلَـٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ"}]}, {"id": "w6d3", "week": 6, "day": 3, "kind": "new", "surah": 96, "surahName": "العلق", "from": 1, "to": 7, "verses": [{"k": "96:1", "t": "ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ"}, {"k": "96:2", "t": "خَلَقَ ٱلْإِنسَـٰنَ مِنْ عَلَقٍ"}, {"k": "96:3", "t": "ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ"}, {"k": "96:4", "t": "ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ"}, {"k": "96:5", "t": "عَلَّمَ ٱلْإِنسَـٰنَ مَا لَمْ يَعْلَمْ"}, {"k": "96:6", "t": "كَلَّآ إِنَّ ٱلْإِنسَـٰنَ لَيَطْغَىٰٓ"}, {"k": "96:7", "t": "أَن رَّءَاهُ ٱسْتَغْنَىٰٓ"}]}, {"id": "w6d4", "week": 6, "day": 4, "kind": "new", "surah": 96, "surahName": "العلق", "from": 8, "to": 14, "verses": [{"k": "96:8", "t": "إِنَّ إِلَىٰ رَبِّكَ ٱلرُّجْعَىٰٓ"}, {"k": "96:9", "t": "أَرَءَيْتَ ٱلَّذِى يَنْهَىٰ"}, {"k": "96:10", "t": "عَبْدًا إِذَا صَلَّىٰٓ"}, {"k": "96:11", "t": "أَرَءَيْتَ إِن كَانَ عَلَى ٱلْهُدَىٰٓ"}, {"k": "96:12", "t": "أَوْ أَمَرَ بِٱلتَّقْوَىٰٓ"}, {"k": "96:13", "t": "أَرَءَيْتَ إِن كَذَّبَ وَتَوَلَّىٰٓ"}, {"k": "96:14", "t": "أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ"}]}, {"id": "w6d5", "week": 6, "day": 5, "kind": "new", "surah": 96, "surahName": "العلق", "from": 15, "to": 19, "verses": [{"k": "96:15", "t": "كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًۢا بِٱلنَّاصِيَةِ"}, {"k": "96:16", "t": "نَاصِيَةٍ كَـٰذِبَةٍ خَاطِئَةٍ"}, {"k": "96:17", "t": "فَلْيَدْعُ نَادِيَهُۥ"}, {"k": "96:18", "t": "سَنَدْعُ ٱلزَّبَانِيَةَ"}, {"k": "96:19", "t": "كَلَّا لَا تُطِعْهُ وَٱسْجُدْ وَٱقْتَرِب ۩"}]}, {"id": "w7d1", "week": 7, "day": 1, "kind": "new", "surah": 95, "surahName": "التين", "from": 1, "to": 4, "verses": [{"k": "95:1", "t": "وَٱلتِّينِ وَٱلزَّيْتُونِ"}, {"k": "95:2", "t": "وَطُورِ سِينِينَ"}, {"k": "95:3", "t": "وَهَـٰذَا ٱلْبَلَدِ ٱلْأَمِينِ"}, {"k": "95:4", "t": "لَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍ"}]}, {"id": "w7d2", "week": 7, "day": 2, "kind": "new", "surah": 95, "surahName": "التين", "from": 5, "to": 8, "verses": [{"k": "95:5", "t": "ثُمَّ رَدَدْنَـٰهُ أَسْفَلَ سَـٰفِلِينَ"}, {"k": "95:6", "t": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ"}, {"k": "95:7", "t": "فَمَا يُكَذِّبُكَ بَعْدُ بِٱلدِّينِ"}, {"k": "95:8", "t": "أَلَيْسَ ٱللَّهُ بِأَحْكَمِ ٱلْحَـٰكِمِينَ"}]}, {"id": "w7d3", "week": 7, "day": 3, "kind": "new", "surah": 94, "surahName": "الشرح", "from": 1, "to": 4, "verses": [{"k": "94:1", "t": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ"}, {"k": "94:2", "t": "وَوَضَعْنَا عَنكَ وِزْرَكَ"}, {"k": "94:3", "t": "ٱلَّذِىٓ أَنقَضَ ظَهْرَكَ"}, {"k": "94:4", "t": "وَرَفَعْنَا لَكَ ذِكْرَكَ"}]}, {"id": "w7d4", "week": 7, "day": 4, "kind": "new", "surah": 94, "surahName": "الشرح", "from": 5, "to": 8, "verses": [{"k": "94:5", "t": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"}, {"k": "94:6", "t": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"}, {"k": "94:7", "t": "فَإِذَا فَرَغْتَ فَٱنصَبْ"}, {"k": "94:8", "t": "وَإِلَىٰ رَبِّكَ فَٱرْغَب"}]}, {"id": "w7d5", "week": 7, "day": 5, "kind": "new", "surah": 93, "surahName": "الضحى", "from": 1, "to": 6, "verses": [{"k": "93:1", "t": "وَٱلضُّحَىٰ"}, {"k": "93:2", "t": "وَٱلَّيْلِ إِذَا سَجَىٰ"}, {"k": "93:3", "t": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ"}, {"k": "93:4", "t": "وَلَلْـَٔاخِرَةُ خَيْرٌ لَّكَ مِنَ ٱلْأُولَىٰ"}, {"k": "93:5", "t": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ"}, {"k": "93:6", "t": "أَلَمْ يَجِدْكَ يَتِيمًا فَـَٔاوَىٰ"}]}, {"id": "w8d1", "week": 8, "day": 1, "kind": "new", "surah": 93, "surahName": "الضحى", "from": 7, "to": 11, "verses": [{"k": "93:7", "t": "وَوَجَدَكَ ضَآلًّا فَهَدَىٰ"}, {"k": "93:8", "t": "وَوَجَدَكَ عَآئِلًا فَأَغْنَىٰ"}, {"k": "93:9", "t": "فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ"}, {"k": "93:10", "t": "وَأَمَّا ٱلسَّآئِلَ فَلَا تَنْهَرْ"}, {"k": "93:11", "t": "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ"}]}, {"id": "w8d2", "week": 8, "day": 2, "kind": "new", "surah": 92, "surahName": "الليل", "from": 1, "to": 6, "verses": [{"k": "92:1", "t": "وَٱلَّيْلِ إِذَا يَغْشَىٰ"}, {"k": "92:2", "t": "وَٱلنَّهَارِ إِذَا تَجَلَّىٰ"}, {"k": "92:3", "t": "وَمَا خَلَقَ ٱلذَّكَرَ وَٱلْأُنثَىٰٓ"}, {"k": "92:4", "t": "إِنَّ سَعْيَكُمْ لَشَتَّىٰ"}, {"k": "92:5", "t": "فَأَمَّا مَنْ أَعْطَىٰ وَٱتَّقَىٰ"}, {"k": "92:6", "t": "وَصَدَّقَ بِٱلْحُسْنَىٰ"}]}, {"id": "w8d3", "week": 8, "day": 3, "kind": "new", "surah": 92, "surahName": "الليل", "from": 7, "to": 12, "verses": [{"k": "92:7", "t": "فَسَنُيَسِّرُهُۥ لِلْيُسْرَىٰ"}, {"k": "92:8", "t": "وَأَمَّا مَنۢ بَخِلَ وَٱسْتَغْنَىٰ"}, {"k": "92:9", "t": "وَكَذَّبَ بِٱلْحُسْنَىٰ"}, {"k": "92:10", "t": "فَسَنُيَسِّرُهُۥ لِلْعُسْرَىٰ"}, {"k": "92:11", "t": "وَمَا يُغْنِى عَنْهُ مَالُهُۥٓ إِذَا تَرَدَّىٰٓ"}, {"k": "92:12", "t": "إِنَّ عَلَيْنَا لَلْهُدَىٰ"}]}, {"id": "w8d4", "week": 8, "day": 4, "kind": "new", "surah": 92, "surahName": "الليل", "from": 13, "to": 18, "verses": [{"k": "92:13", "t": "وَإِنَّ لَنَا لَلْـَٔاخِرَةَ وَٱلْأُولَىٰ"}, {"k": "92:14", "t": "فَأَنذَرْتُكُمْ نَارًا تَلَظَّىٰ"}, {"k": "92:15", "t": "لَا يَصْلَىٰهَآ إِلَّا ٱلْأَشْقَى"}, {"k": "92:16", "t": "ٱلَّذِى كَذَّبَ وَتَوَلَّىٰ"}, {"k": "92:17", "t": "وَسَيُجَنَّبُهَا ٱلْأَتْقَى"}, {"k": "92:18", "t": "ٱلَّذِى يُؤْتِى مَالَهُۥ يَتَزَكَّىٰ"}]}, {"id": "w8d5", "week": 8, "day": 5, "kind": "new", "surah": 92, "surahName": "الليل", "from": 19, "to": 21, "verses": [{"k": "92:19", "t": "وَمَا لِأَحَدٍ عِندَهُۥ مِن نِّعْمَةٍ تُجْزَىٰٓ"}, {"k": "92:20", "t": "إِلَّا ٱبْتِغَآءَ وَجْهِ رَبِّهِ ٱلْأَعْلَىٰ"}, {"k": "92:21", "t": "وَلَسَوْفَ يَرْضَىٰ"}]}, {"id": "w9d1", "week": 9, "day": 1, "kind": "new", "surah": 91, "surahName": "الشمس", "from": 1, "to": 5, "verses": [{"k": "91:1", "t": "وَٱلشَّمْسِ وَضُحَىٰهَا"}, {"k": "91:2", "t": "وَٱلْقَمَرِ إِذَا تَلَىٰهَا"}, {"k": "91:3", "t": "وَٱلنَّهَارِ إِذَا جَلَّىٰهَا"}, {"k": "91:4", "t": "وَٱلَّيْلِ إِذَا يَغْشَىٰهَا"}, {"k": "91:5", "t": "وَٱلسَّمَآءِ وَمَا بَنَىٰهَا"}]}, {"id": "w9d2", "week": 9, "day": 2, "kind": "new", "surah": 91, "surahName": "الشمس", "from": 6, "to": 10, "verses": [{"k": "91:6", "t": "وَٱلْأَرْضِ وَمَا طَحَىٰهَا"}, {"k": "91:7", "t": "وَنَفْسٍ وَمَا سَوَّىٰهَا"}, {"k": "91:8", "t": "فَأَلْهَمَهَا فُجُورَهَا وَتَقْوَىٰهَا"}, {"k": "91:9", "t": "قَدْ أَفْلَحَ مَن زَكَّىٰهَا"}, {"k": "91:10", "t": "وَقَدْ خَابَ مَن دَسَّىٰهَا"}]}, {"id": "w9d3", "week": 9, "day": 3, "kind": "new", "surah": 91, "surahName": "الشمس", "from": 11, "to": 15, "verses": [{"k": "91:11", "t": "كَذَّبَتْ ثَمُودُ بِطَغْوَىٰهَآ"}, {"k": "91:12", "t": "إِذِ ٱنۢبَعَثَ أَشْقَىٰهَا"}, {"k": "91:13", "t": "فَقَالَ لَهُمْ رَسُولُ ٱللَّهِ نَاقَةَ ٱللَّهِ وَسُقْيَـٰهَا"}, {"k": "91:14", "t": "فَكَذَّبُوهُ فَعَقَرُوهَا فَدَمْدَمَ عَلَيْهِمْ رَبُّهُم بِذَنۢبِهِمْ فَسَوَّىٰهَا"}, {"k": "91:15", "t": "وَلَا يَخَافُ عُقْبَـٰهَا"}]}, {"id": "w9d4", "week": 9, "day": 4, "kind": "new", "surah": 90, "surahName": "البلد", "from": 1, "to": 5, "verses": [{"k": "90:1", "t": "لَآ أُقْسِمُ بِهَـٰذَا ٱلْبَلَدِ"}, {"k": "90:2", "t": "وَأَنتَ حِلٌّۢ بِهَـٰذَا ٱلْبَلَدِ"}, {"k": "90:3", "t": "وَوَالِدٍ وَمَا وَلَدَ"}, {"k": "90:4", "t": "لَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ فِى كَبَدٍ"}, {"k": "90:5", "t": "أَيَحْسَبُ أَن لَّن يَقْدِرَ عَلَيْهِ أَحَدٌ"}]}, {"id": "w9d5", "week": 9, "day": 5, "kind": "new", "surah": 90, "surahName": "البلد", "from": 6, "to": 10, "verses": [{"k": "90:6", "t": "يَقُولُ أَهْلَكْتُ مَالًا لُّبَدًا"}, {"k": "90:7", "t": "أَيَحْسَبُ أَن لَّمْ يَرَهُۥٓ أَحَدٌ"}, {"k": "90:8", "t": "أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ"}, {"k": "90:9", "t": "وَلِسَانًا وَشَفَتَيْنِ"}, {"k": "90:10", "t": "وَهَدَيْنَـٰهُ ٱلنَّجْدَيْنِ"}]}, {"id": "w10d1", "week": 10, "day": 1, "kind": "new", "surah": 90, "surahName": "البلد", "from": 11, "to": 15, "verses": [{"k": "90:11", "t": "فَلَا ٱقْتَحَمَ ٱلْعَقَبَةَ"}, {"k": "90:12", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلْعَقَبَةُ"}, {"k": "90:13", "t": "فَكُّ رَقَبَةٍ"}, {"k": "90:14", "t": "أَوْ إِطْعَـٰمٌ فِى يَوْمٍ ذِى مَسْغَبَةٍ"}, {"k": "90:15", "t": "يَتِيمًا ذَا مَقْرَبَةٍ"}]}, {"id": "w10d2", "week": 10, "day": 2, "kind": "new", "surah": 90, "surahName": "البلد", "from": 16, "to": 20, "verses": [{"k": "90:16", "t": "أَوْ مِسْكِينًا ذَا مَتْرَبَةٍ"}, {"k": "90:17", "t": "ثُمَّ كَانَ مِنَ ٱلَّذِينَ ءَامَنُوا۟ وَتَوَاصَوْا۟ بِٱلصَّبْرِ وَتَوَاصَوْا۟ بِٱلْمَرْحَمَةِ"}, {"k": "90:18", "t": "أُو۟لَـٰٓئِكَ أَصْحَـٰبُ ٱلْمَيْمَنَةِ"}, {"k": "90:19", "t": "وَٱلَّذِينَ كَفَرُوا۟ بِـَٔايَـٰتِنَا هُمْ أَصْحَـٰبُ ٱلْمَشْـَٔمَةِ"}, {"k": "90:20", "t": "عَلَيْهِمْ نَارٌ مُّؤْصَدَةٌۢ"}]}, {"id": "w10d3", "week": 10, "day": 3, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 1, "to": 8, "verses": [{"k": "89:1", "t": "وَٱلْفَجْرِ"}, {"k": "89:2", "t": "وَلَيَالٍ عَشْرٍ"}, {"k": "89:3", "t": "وَٱلشَّفْعِ وَٱلْوَتْرِ"}, {"k": "89:4", "t": "وَٱلَّيْلِ إِذَا يَسْرِ"}, {"k": "89:5", "t": "هَلْ فِى ذَٰلِكَ قَسَمٌ لِّذِى حِجْرٍ"}, {"k": "89:6", "t": "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِعَادٍ"}, {"k": "89:7", "t": "إِرَمَ ذَاتِ ٱلْعِمَادِ"}, {"k": "89:8", "t": "ٱلَّتِى لَمْ يُخْلَقْ مِثْلُهَا فِى ٱلْبِلَـٰدِ"}]}, {"id": "w10d4", "week": 10, "day": 4, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 9, "to": 16, "verses": [{"k": "89:9", "t": "وَثَمُودَ ٱلَّذِينَ جَابُوا۟ ٱلصَّخْرَ بِٱلْوَادِ"}, {"k": "89:10", "t": "وَفِرْعَوْنَ ذِى ٱلْأَوْتَادِ"}, {"k": "89:11", "t": "ٱلَّذِينَ طَغَوْا۟ فِى ٱلْبِلَـٰدِ"}, {"k": "89:12", "t": "فَأَكْثَرُوا۟ فِيهَا ٱلْفَسَادَ"}, {"k": "89:13", "t": "فَصَبَّ عَلَيْهِمْ رَبُّكَ سَوْطَ عَذَابٍ"}, {"k": "89:14", "t": "إِنَّ رَبَّكَ لَبِٱلْمِرْصَادِ"}, {"k": "89:15", "t": "فَأَمَّا ٱلْإِنسَـٰنُ إِذَا مَا ٱبْتَلَىٰهُ رَبُّهُۥ فَأَكْرَمَهُۥ وَنَعَّمَهُۥ فَيَقُولُ رَبِّىٓ أَكْرَمَنِ"}, {"k": "89:16", "t": "وَأَمَّآ إِذَا مَا ٱبْتَلَىٰهُ فَقَدَرَ عَلَيْهِ رِزْقَهُۥ فَيَقُولُ رَبِّىٓ أَهَـٰنَنِ"}]}, {"id": "w10d5", "week": 10, "day": 5, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 17, "to": 24, "verses": [{"k": "89:17", "t": "كَلَّا ۖ بَل لَّا تُكْرِمُونَ ٱلْيَتِيمَ"}, {"k": "89:18", "t": "وَلَا تَحَـٰٓضُّونَ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ"}, {"k": "89:19", "t": "وَتَأْكُلُونَ ٱلتُّرَاثَ أَكْلًا لَّمًّا"}, {"k": "89:20", "t": "وَتُحِبُّونَ ٱلْمَالَ حُبًّا جَمًّا"}, {"k": "89:21", "t": "كَلَّآ إِذَا دُكَّتِ ٱلْأَرْضُ دَكًّا دَكًّا"}, {"k": "89:22", "t": "وَجَآءَ رَبُّكَ وَٱلْمَلَكُ صَفًّا صَفًّا"}, {"k": "89:23", "t": "وَجِا۟ىٓءَ يَوْمَئِذٍۭ بِجَهَنَّمَ ۚ يَوْمَئِذٍ يَتَذَكَّرُ ٱلْإِنسَـٰنُ وَأَنَّىٰ لَهُ ٱلذِّكْرَىٰ"}, {"k": "89:24", "t": "يَقُولُ يَـٰلَيْتَنِى قَدَّمْتُ لِحَيَاتِى"}]}, {"id": "w11d1", "week": 11, "day": 1, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 25, "to": 30, "verses": [{"k": "89:25", "t": "فَيَوْمَئِذٍ لَّا يُعَذِّبُ عَذَابَهُۥٓ أَحَدٌ"}, {"k": "89:26", "t": "وَلَا يُوثِقُ وَثَاقَهُۥٓ أَحَدٌ"}, {"k": "89:27", "t": "يَـٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ"}, {"k": "89:28", "t": "ٱرْجِعِىٓ إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً"}, {"k": "89:29", "t": "فَٱدْخُلِى فِى عِبَـٰدِى"}, {"k": "89:30", "t": "وَٱدْخُلِى جَنَّتِى"}]}, {"id": "w11d2", "week": 11, "day": 2, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 1, "to": 7, "verses": [{"k": "88:1", "t": "هَلْ أَتَىٰكَ حَدِيثُ ٱلْغَـٰشِيَةِ"}, {"k": "88:2", "t": "وُجُوهٌ يَوْمَئِذٍ خَـٰشِعَةٌ"}, {"k": "88:3", "t": "عَامِلَةٌ نَّاصِبَةٌ"}, {"k": "88:4", "t": "تَصْلَىٰ نَارًا حَامِيَةً"}, {"k": "88:5", "t": "تُسْقَىٰ مِنْ عَيْنٍ ءَانِيَةٍ"}, {"k": "88:6", "t": "لَّيْسَ لَهُمْ طَعَامٌ إِلَّا مِن ضَرِيعٍ"}, {"k": "88:7", "t": "لَّا يُسْمِنُ وَلَا يُغْنِى مِن جُوعٍ"}]}, {"id": "w11d3", "week": 11, "day": 3, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 8, "to": 14, "verses": [{"k": "88:8", "t": "وُجُوهٌ يَوْمَئِذٍ نَّاعِمَةٌ"}, {"k": "88:9", "t": "لِّسَعْيِهَا رَاضِيَةٌ"}, {"k": "88:10", "t": "فِى جَنَّةٍ عَالِيَةٍ"}, {"k": "88:11", "t": "لَّا تَسْمَعُ فِيهَا لَـٰغِيَةً"}, {"k": "88:12", "t": "فِيهَا عَيْنٌ جَارِيَةٌ"}, {"k": "88:13", "t": "فِيهَا سُرُرٌ مَّرْفُوعَةٌ"}, {"k": "88:14", "t": "وَأَكْوَابٌ مَّوْضُوعَةٌ"}]}, {"id": "w11d4", "week": 11, "day": 4, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 15, "to": 21, "verses": [{"k": "88:15", "t": "وَنَمَارِقُ مَصْفُوفَةٌ"}, {"k": "88:16", "t": "وَزَرَابِىُّ مَبْثُوثَةٌ"}, {"k": "88:17", "t": "أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ"}, {"k": "88:18", "t": "وَإِلَى ٱلسَّمَآءِ كَيْفَ رُفِعَتْ"}, {"k": "88:19", "t": "وَإِلَى ٱلْجِبَالِ كَيْفَ نُصِبَتْ"}, {"k": "88:20", "t": "وَإِلَى ٱلْأَرْضِ كَيْفَ سُطِحَتْ"}, {"k": "88:21", "t": "فَذَكِّرْ إِنَّمَآ أَنتَ مُذَكِّرٌ"}]}, {"id": "w11d5", "week": 11, "day": 5, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 22, "to": 26, "verses": [{"k": "88:22", "t": "لَّسْتَ عَلَيْهِم بِمُصَيْطِرٍ"}, {"k": "88:23", "t": "إِلَّا مَن تَوَلَّىٰ وَكَفَرَ"}, {"k": "88:24", "t": "فَيُعَذِّبُهُ ٱللَّهُ ٱلْعَذَابَ ٱلْأَكْبَرَ"}, {"k": "88:25", "t": "إِنَّ إِلَيْنَآ إِيَابَهُمْ"}, {"k": "88:26", "t": "ثُمَّ إِنَّ عَلَيْنَا حِسَابَهُم"}]}, {"id": "w12d1", "week": 12, "day": 1, "kind": "new", "surah": 87, "surahName": "الأعلى", "from": 1, "to": 7, "verses": [{"k": "87:1", "t": "سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى"}, {"k": "87:2", "t": "ٱلَّذِى خَلَقَ فَسَوَّىٰ"}, {"k": "87:3", "t": "وَٱلَّذِى قَدَّرَ فَهَدَىٰ"}, {"k": "87:4", "t": "وَٱلَّذِىٓ أَخْرَجَ ٱلْمَرْعَىٰ"}, {"k": "87:5", "t": "فَجَعَلَهُۥ غُثَآءً أَحْوَىٰ"}, {"k": "87:6", "t": "سَنُقْرِئُكَ فَلَا تَنسَىٰٓ"}, {"k": "87:7", "t": "إِلَّا مَا شَآءَ ٱللَّهُ ۚ إِنَّهُۥ يَعْلَمُ ٱلْجَهْرَ وَمَا يَخْفَىٰ"}]}, {"id": "w12d2", "week": 12, "day": 2, "kind": "new", "surah": 87, "surahName": "الأعلى", "from": 8, "to": 14, "verses": [{"k": "87:8", "t": "وَنُيَسِّرُكَ لِلْيُسْرَىٰ"}, {"k": "87:9", "t": "فَذَكِّرْ إِن نَّفَعَتِ ٱلذِّكْرَىٰ"}, {"k": "87:10", "t": "سَيَذَّكَّرُ مَن يَخْشَىٰ"}, {"k": "87:11", "t": "وَيَتَجَنَّبُهَا ٱلْأَشْقَى"}, {"k": "87:12", "t": "ٱلَّذِى يَصْلَى ٱلنَّارَ ٱلْكُبْرَىٰ"}, {"k": "87:13", "t": "ثُمَّ لَا يَمُوتُ فِيهَا وَلَا يَحْيَىٰ"}, {"k": "87:14", "t": "قَدْ أَفْلَحَ مَن تَزَكَّىٰ"}]}, {"id": "w12d3", "week": 12, "day": 3, "kind": "new", "surah": 87, "surahName": "الأعلى", "from": 15, "to": 19, "verses": [{"k": "87:15", "t": "وَذَكَرَ ٱسْمَ رَبِّهِۦ فَصَلَّىٰ"}, {"k": "87:16", "t": "بَلْ تُؤْثِرُونَ ٱلْحَيَوٰةَ ٱلدُّنْيَا"}, {"k": "87:17", "t": "وَٱلْـَٔاخِرَةُ خَيْرٌ وَأَبْقَىٰٓ"}, {"k": "87:18", "t": "إِنَّ هَـٰذَا لَفِى ٱلصُّحُفِ ٱلْأُولَىٰ"}, {"k": "87:19", "t": "صُحُفِ إِبْرَٰهِيمَ وَمُوسَىٰ"}]}, {"id": "w12d4", "week": 12, "day": 4, "kind": "new", "surah": 86, "surahName": "الطارق", "from": 1, "to": 6, "verses": [{"k": "86:1", "t": "وَٱلسَّمَآءِ وَٱلطَّارِقِ"}, {"k": "86:2", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلطَّارِقُ"}, {"k": "86:3", "t": "ٱلنَّجْمُ ٱلثَّاقِبُ"}, {"k": "86:4", "t": "إِن كُلُّ نَفْسٍ لَّمَّا عَلَيْهَا حَافِظٌ"}, {"k": "86:5", "t": "فَلْيَنظُرِ ٱلْإِنسَـٰنُ مِمَّ خُلِقَ"}, {"k": "86:6", "t": "خُلِقَ مِن مَّآءٍ دَافِقٍ"}]}, {"id": "w12d5", "week": 12, "day": 5, "kind": "new", "surah": 86, "surahName": "الطارق", "from": 7, "to": 12, "verses": [{"k": "86:7", "t": "يَخْرُجُ مِنۢ بَيْنِ ٱلصُّلْبِ وَٱلتَّرَآئِبِ"}, {"k": "86:8", "t": "إِنَّهُۥ عَلَىٰ رَجْعِهِۦ لَقَادِرٌ"}, {"k": "86:9", "t": "يَوْمَ تُبْلَى ٱلسَّرَآئِرُ"}, {"k": "86:10", "t": "فَمَا لَهُۥ مِن قُوَّةٍ وَلَا نَاصِرٍ"}, {"k": "86:11", "t": "وَٱلسَّمَآءِ ذَاتِ ٱلرَّجْعِ"}, {"k": "86:12", "t": "وَٱلْأَرْضِ ذَاتِ ٱلصَّدْعِ"}]}], "weeks": [{"week": 1, "new": [{"id": "w1d1", "week": 1, "day": 1, "kind": "new", "surah": 1, "surahName": "الفاتحة", "from": 1, "to": 4, "verses": [{"k": "1:1", "t": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"}, {"k": "1:2", "t": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ"}, {"k": "1:3", "t": "ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"}, {"k": "1:4", "t": "مَـٰلِكِ يَوْمِ ٱلدِّينِ"}]}, {"id": "w1d2", "week": 1, "day": 2, "kind": "new", "surah": 1, "surahName": "الفاتحة", "from": 5, "to": 7, "verses": [{"k": "1:5", "t": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"}, {"k": "1:6", "t": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ"}, {"k": "1:7", "t": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"}]}, {"id": "w1d3", "week": 1, "day": 3, "kind": "new", "surah": 114, "surahName": "الناس", "from": 1, "to": 6, "verses": [{"k": "114:1", "t": "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ"}, {"k": "114:2", "t": "مَلِكِ ٱلنَّاسِ"}, {"k": "114:3", "t": "إِلَـٰهِ ٱلنَّاسِ"}, {"k": "114:4", "t": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ"}, {"k": "114:5", "t": "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ"}, {"k": "114:6", "t": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ"}]}, {"id": "w1d4", "week": 1, "day": 4, "kind": "new", "surah": 113, "surahName": "الفلق", "from": 1, "to": 5, "verses": [{"k": "113:1", "t": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ"}, {"k": "113:2", "t": "مِن شَرِّ مَا خَلَقَ"}, {"k": "113:3", "t": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ"}, {"k": "113:4", "t": "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ"}, {"k": "113:5", "t": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"}]}, {"id": "w1d5", "week": 1, "day": 5, "kind": "new", "surah": 112, "surahName": "الإخلاص", "from": 1, "to": 4, "verses": [{"k": "112:1", "t": "قُلْ هُوَ ٱللَّهُ أَحَدٌ"}, {"k": "112:2", "t": "ٱللَّهُ ٱلصَّمَدُ"}, {"k": "112:3", "t": "لَمْ يَلِدْ وَلَمْ يُولَدْ"}, {"k": "112:4", "t": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ"}]}], "review": {"id": "w1d6", "week": 1, "day": 6, "kind": "review"}, "rest": {"id": "w1d7", "week": 1, "day": 7, "kind": "rest"}}, {"week": 2, "new": [{"id": "w2d1", "week": 2, "day": 1, "kind": "new", "surah": 111, "surahName": "المسد", "from": 1, "to": 5, "verses": [{"k": "111:1", "t": "تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ"}, {"k": "111:2", "t": "مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ"}, {"k": "111:3", "t": "سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ"}, {"k": "111:4", "t": "وَٱمْرَأَتُهُۥ حَمَّالَةَ ٱلْحَطَبِ"}, {"k": "111:5", "t": "فِى جِيدِهَا حَبْلٌ مِّن مَّسَدٍۭ"}]}, {"id": "w2d2", "week": 2, "day": 2, "kind": "new", "surah": 110, "surahName": "النصر", "from": 1, "to": 3, "verses": [{"k": "110:1", "t": "إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ"}, {"k": "110:2", "t": "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًا"}, {"k": "110:3", "t": "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا"}]}, {"id": "w2d3", "week": 2, "day": 3, "kind": "new", "surah": 109, "surahName": "الكافرون", "from": 1, "to": 6, "verses": [{"k": "109:1", "t": "قُلْ يَـٰٓأَيُّهَا ٱلْكَـٰفِرُونَ"}, {"k": "109:2", "t": "لَآ أَعْبُدُ مَا تَعْبُدُونَ"}, {"k": "109:3", "t": "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ"}, {"k": "109:4", "t": "وَلَآ أَنَا۠ عَابِدٌ مَّا عَبَدتُّمْ"}, {"k": "109:5", "t": "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ"}, {"k": "109:6", "t": "لَكُمْ دِينُكُمْ وَلِىَ دِينِ"}]}, {"id": "w2d4", "week": 2, "day": 4, "kind": "new", "surah": 108, "surahName": "الكوثر", "from": 1, "to": 3, "verses": [{"k": "108:1", "t": "إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ"}, {"k": "108:2", "t": "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ"}, {"k": "108:3", "t": "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ"}]}, {"id": "w2d5", "week": 2, "day": 5, "kind": "new", "surah": 107, "surahName": "الماعون", "from": 1, "to": 4, "verses": [{"k": "107:1", "t": "أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ"}, {"k": "107:2", "t": "فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ"}, {"k": "107:3", "t": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ"}, {"k": "107:4", "t": "فَوَيْلٌ لِّلْمُصَلِّينَ"}]}], "review": {"id": "w2d6", "week": 2, "day": 6, "kind": "review"}, "rest": {"id": "w2d7", "week": 2, "day": 7, "kind": "rest"}}, {"week": 3, "new": [{"id": "w3d1", "week": 3, "day": 1, "kind": "new", "surah": 107, "surahName": "الماعون", "from": 5, "to": 7, "verses": [{"k": "107:5", "t": "ٱلَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ"}, {"k": "107:6", "t": "ٱلَّذِينَ هُمْ يُرَآءُونَ"}, {"k": "107:7", "t": "وَيَمْنَعُونَ ٱلْمَاعُونَ"}]}, {"id": "w3d2", "week": 3, "day": 2, "kind": "new", "surah": 106, "surahName": "قريش", "from": 1, "to": 4, "verses": [{"k": "106:1", "t": "لِإِيلَـٰفِ قُرَيْشٍ"}, {"k": "106:2", "t": "إِۦلَـٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ"}, {"k": "106:3", "t": "فَلْيَعْبُدُوا۟ رَبَّ هَـٰذَا ٱلْبَيْتِ"}, {"k": "106:4", "t": "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍ وَءَامَنَهُم مِّنْ خَوْفٍۭ"}]}, {"id": "w3d3", "week": 3, "day": 3, "kind": "new", "surah": 105, "surahName": "الفيل", "from": 1, "to": 5, "verses": [{"k": "105:1", "t": "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَـٰبِ ٱلْفِيلِ"}, {"k": "105:2", "t": "أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍ"}, {"k": "105:3", "t": "وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ"}, {"k": "105:4", "t": "تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ"}, {"k": "105:5", "t": "فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍۭ"}]}, {"id": "w3d4", "week": 3, "day": 4, "kind": "new", "surah": 104, "surahName": "الهمزة", "from": 1, "to": 5, "verses": [{"k": "104:1", "t": "وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ"}, {"k": "104:2", "t": "ٱلَّذِى جَمَعَ مَالًا وَعَدَّدَهُۥ"}, {"k": "104:3", "t": "يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ"}, {"k": "104:4", "t": "كَلَّا ۖ لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ"}, {"k": "104:5", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلْحُطَمَةُ"}]}, {"id": "w3d5", "week": 3, "day": 5, "kind": "new", "surah": 104, "surahName": "الهمزة", "from": 6, "to": 9, "verses": [{"k": "104:6", "t": "نَارُ ٱللَّهِ ٱلْمُوقَدَةُ"}, {"k": "104:7", "t": "ٱلَّتِى تَطَّلِعُ عَلَى ٱلْأَفْـِٔدَةِ"}, {"k": "104:8", "t": "إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌ"}, {"k": "104:9", "t": "فِى عَمَدٍ مُّمَدَّدَةٍۭ"}]}], "review": {"id": "w3d6", "week": 3, "day": 6, "kind": "review"}, "rest": {"id": "w3d7", "week": 3, "day": 7, "kind": "rest"}}, {"week": 4, "new": [{"id": "w4d1", "week": 4, "day": 1, "kind": "new", "surah": 103, "surahName": "العصر", "from": 1, "to": 3, "verses": [{"k": "103:1", "t": "وَٱلْعَصْرِ"}, {"k": "103:2", "t": "إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ"}, {"k": "103:3", "t": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ"}]}, {"id": "w4d2", "week": 4, "day": 2, "kind": "new", "surah": 102, "surahName": "التكاثر", "from": 1, "to": 4, "verses": [{"k": "102:1", "t": "أَلْهَىٰكُمُ ٱلتَّكَاثُرُ"}, {"k": "102:2", "t": "حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ"}, {"k": "102:3", "t": "كَلَّا سَوْفَ تَعْلَمُونَ"}, {"k": "102:4", "t": "ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ"}]}, {"id": "w4d3", "week": 4, "day": 3, "kind": "new", "surah": 102, "surahName": "التكاثر", "from": 5, "to": 8, "verses": [{"k": "102:5", "t": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ"}, {"k": "102:6", "t": "لَتَرَوُنَّ ٱلْجَحِيمَ"}, {"k": "102:7", "t": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ"}, {"k": "102:8", "t": "ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ"}]}, {"id": "w4d4", "week": 4, "day": 4, "kind": "new", "surah": 101, "surahName": "القارعة", "from": 1, "to": 6, "verses": [{"k": "101:1", "t": "ٱلْقَارِعَةُ"}, {"k": "101:2", "t": "مَا ٱلْقَارِعَةُ"}, {"k": "101:3", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلْقَارِعَةُ"}, {"k": "101:4", "t": "يَوْمَ يَكُونُ ٱلنَّاسُ كَٱلْفَرَاشِ ٱلْمَبْثُوثِ"}, {"k": "101:5", "t": "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ"}, {"k": "101:6", "t": "فَأَمَّا مَن ثَقُلَتْ مَوَٰزِينُهُۥ"}]}, {"id": "w4d5", "week": 4, "day": 5, "kind": "new", "surah": 101, "surahName": "القارعة", "from": 7, "to": 11, "verses": [{"k": "101:7", "t": "فَهُوَ فِى عِيشَةٍ رَّاضِيَةٍ"}, {"k": "101:8", "t": "وَأَمَّا مَنْ خَفَّتْ مَوَٰزِينُهُۥ"}, {"k": "101:9", "t": "فَأُمُّهُۥ هَاوِيَةٌ"}, {"k": "101:10", "t": "وَمَآ أَدْرَىٰكَ مَا هِيَهْ"}, {"k": "101:11", "t": "نَارٌ حَامِيَةٌۢ"}]}], "review": {"id": "w4d6", "week": 4, "day": 6, "kind": "review"}, "rest": {"id": "w4d7", "week": 4, "day": 7, "kind": "rest"}}, {"week": 5, "new": [{"id": "w5d1", "week": 5, "day": 1, "kind": "new", "surah": 100, "surahName": "العاديات", "from": 1, "to": 6, "verses": [{"k": "100:1", "t": "وَٱلْعَـٰدِيَـٰتِ ضَبْحًا"}, {"k": "100:2", "t": "فَٱلْمُورِيَـٰتِ قَدْحًا"}, {"k": "100:3", "t": "فَٱلْمُغِيرَٰتِ صُبْحًا"}, {"k": "100:4", "t": "فَأَثَرْنَ بِهِۦ نَقْعًا"}, {"k": "100:5", "t": "فَوَسَطْنَ بِهِۦ جَمْعًا"}, {"k": "100:6", "t": "إِنَّ ٱلْإِنسَـٰنَ لِرَبِّهِۦ لَكَنُودٌ"}]}, {"id": "w5d2", "week": 5, "day": 2, "kind": "new", "surah": 100, "surahName": "العاديات", "from": 7, "to": 11, "verses": [{"k": "100:7", "t": "وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ"}, {"k": "100:8", "t": "وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ"}, {"k": "100:9", "t": "۞ أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ"}, {"k": "100:10", "t": "وَحُصِّلَ مَا فِى ٱلصُّدُورِ"}, {"k": "100:11", "t": "إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍ لَّخَبِيرٌۢ"}]}, {"id": "w5d3", "week": 5, "day": 3, "kind": "new", "surah": 99, "surahName": "الزلزلة", "from": 1, "to": 4, "verses": [{"k": "99:1", "t": "إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا"}, {"k": "99:2", "t": "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا"}, {"k": "99:3", "t": "وَقَالَ ٱلْإِنسَـٰنُ مَا لَهَا"}, {"k": "99:4", "t": "يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا"}]}, {"id": "w5d4", "week": 5, "day": 4, "kind": "new", "surah": 99, "surahName": "الزلزلة", "from": 5, "to": 8, "verses": [{"k": "99:5", "t": "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا"}, {"k": "99:6", "t": "يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَـٰلَهُمْ"}, {"k": "99:7", "t": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ"}, {"k": "99:8", "t": "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ"}]}, {"id": "w5d5", "week": 5, "day": 5, "kind": "new", "surah": 98, "surahName": "البينة", "from": 1, "to": 4, "verses": [{"k": "98:1", "t": "لَمْ يَكُنِ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَـٰبِ وَٱلْمُشْرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ ٱلْبَيِّنَةُ"}, {"k": "98:2", "t": "رَسُولٌ مِّنَ ٱللَّهِ يَتْلُوا۟ صُحُفًا مُّطَهَّرَةً"}, {"k": "98:3", "t": "فِيهَا كُتُبٌ قَيِّمَةٌ"}, {"k": "98:4", "t": "وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَـٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ"}]}], "review": {"id": "w5d6", "week": 5, "day": 6, "kind": "review"}, "rest": {"id": "w5d7", "week": 5, "day": 7, "kind": "rest"}}, {"week": 6, "new": [{"id": "w6d1", "week": 6, "day": 1, "kind": "new", "surah": 98, "surahName": "البينة", "from": 5, "to": 8, "verses": [{"k": "98:5", "t": "وَمَآ أُمِرُوٓا۟ إِلَّا لِيَعْبُدُوا۟ ٱللَّهَ مُخْلِصِينَ لَهُ ٱلدِّينَ حُنَفَآءَ وَيُقِيمُوا۟ ٱلصَّلَوٰةَ وَيُؤْتُوا۟ ٱلزَّكَوٰةَ ۚ وَذَٰلِكَ دِينُ ٱلْقَيِّمَةِ"}, {"k": "98:6", "t": "إِنَّ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَـٰبِ وَٱلْمُشْرِكِينَ فِى نَارِ جَهَنَّمَ خَـٰلِدِينَ فِيهَآ ۚ أُو۟لَـٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ"}, {"k": "98:7", "t": "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ أُو۟لَـٰٓئِكَ هُمْ خَيْرُ ٱلْبَرِيَّةِ"}, {"k": "98:8", "t": "جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّـٰتُ عَدْنٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَـٰرُ خَـٰلِدِينَ فِيهَآ أَبَدًا ۖ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ۚ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ"}]}, {"id": "w6d2", "week": 6, "day": 2, "kind": "new", "surah": 97, "surahName": "القدر", "from": 1, "to": 5, "verses": [{"k": "97:1", "t": "إِنَّآ أَنزَلْنَـٰهُ فِى لَيْلَةِ ٱلْقَدْرِ"}, {"k": "97:2", "t": "وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ"}, {"k": "97:3", "t": "لَيْلَةُ ٱلْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ"}, {"k": "97:4", "t": "تَنَزَّلُ ٱلْمَلَـٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ"}, {"k": "97:5", "t": "سَلَـٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ"}]}, {"id": "w6d3", "week": 6, "day": 3, "kind": "new", "surah": 96, "surahName": "العلق", "from": 1, "to": 7, "verses": [{"k": "96:1", "t": "ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ"}, {"k": "96:2", "t": "خَلَقَ ٱلْإِنسَـٰنَ مِنْ عَلَقٍ"}, {"k": "96:3", "t": "ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ"}, {"k": "96:4", "t": "ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ"}, {"k": "96:5", "t": "عَلَّمَ ٱلْإِنسَـٰنَ مَا لَمْ يَعْلَمْ"}, {"k": "96:6", "t": "كَلَّآ إِنَّ ٱلْإِنسَـٰنَ لَيَطْغَىٰٓ"}, {"k": "96:7", "t": "أَن رَّءَاهُ ٱسْتَغْنَىٰٓ"}]}, {"id": "w6d4", "week": 6, "day": 4, "kind": "new", "surah": 96, "surahName": "العلق", "from": 8, "to": 14, "verses": [{"k": "96:8", "t": "إِنَّ إِلَىٰ رَبِّكَ ٱلرُّجْعَىٰٓ"}, {"k": "96:9", "t": "أَرَءَيْتَ ٱلَّذِى يَنْهَىٰ"}, {"k": "96:10", "t": "عَبْدًا إِذَا صَلَّىٰٓ"}, {"k": "96:11", "t": "أَرَءَيْتَ إِن كَانَ عَلَى ٱلْهُدَىٰٓ"}, {"k": "96:12", "t": "أَوْ أَمَرَ بِٱلتَّقْوَىٰٓ"}, {"k": "96:13", "t": "أَرَءَيْتَ إِن كَذَّبَ وَتَوَلَّىٰٓ"}, {"k": "96:14", "t": "أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ"}]}, {"id": "w6d5", "week": 6, "day": 5, "kind": "new", "surah": 96, "surahName": "العلق", "from": 15, "to": 19, "verses": [{"k": "96:15", "t": "كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًۢا بِٱلنَّاصِيَةِ"}, {"k": "96:16", "t": "نَاصِيَةٍ كَـٰذِبَةٍ خَاطِئَةٍ"}, {"k": "96:17", "t": "فَلْيَدْعُ نَادِيَهُۥ"}, {"k": "96:18", "t": "سَنَدْعُ ٱلزَّبَانِيَةَ"}, {"k": "96:19", "t": "كَلَّا لَا تُطِعْهُ وَٱسْجُدْ وَٱقْتَرِب ۩"}]}], "review": {"id": "w6d6", "week": 6, "day": 6, "kind": "review"}, "rest": {"id": "w6d7", "week": 6, "day": 7, "kind": "rest"}}, {"week": 7, "new": [{"id": "w7d1", "week": 7, "day": 1, "kind": "new", "surah": 95, "surahName": "التين", "from": 1, "to": 4, "verses": [{"k": "95:1", "t": "وَٱلتِّينِ وَٱلزَّيْتُونِ"}, {"k": "95:2", "t": "وَطُورِ سِينِينَ"}, {"k": "95:3", "t": "وَهَـٰذَا ٱلْبَلَدِ ٱلْأَمِينِ"}, {"k": "95:4", "t": "لَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍ"}]}, {"id": "w7d2", "week": 7, "day": 2, "kind": "new", "surah": 95, "surahName": "التين", "from": 5, "to": 8, "verses": [{"k": "95:5", "t": "ثُمَّ رَدَدْنَـٰهُ أَسْفَلَ سَـٰفِلِينَ"}, {"k": "95:6", "t": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ"}, {"k": "95:7", "t": "فَمَا يُكَذِّبُكَ بَعْدُ بِٱلدِّينِ"}, {"k": "95:8", "t": "أَلَيْسَ ٱللَّهُ بِأَحْكَمِ ٱلْحَـٰكِمِينَ"}]}, {"id": "w7d3", "week": 7, "day": 3, "kind": "new", "surah": 94, "surahName": "الشرح", "from": 1, "to": 4, "verses": [{"k": "94:1", "t": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ"}, {"k": "94:2", "t": "وَوَضَعْنَا عَنكَ وِزْرَكَ"}, {"k": "94:3", "t": "ٱلَّذِىٓ أَنقَضَ ظَهْرَكَ"}, {"k": "94:4", "t": "وَرَفَعْنَا لَكَ ذِكْرَكَ"}]}, {"id": "w7d4", "week": 7, "day": 4, "kind": "new", "surah": 94, "surahName": "الشرح", "from": 5, "to": 8, "verses": [{"k": "94:5", "t": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"}, {"k": "94:6", "t": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"}, {"k": "94:7", "t": "فَإِذَا فَرَغْتَ فَٱنصَبْ"}, {"k": "94:8", "t": "وَإِلَىٰ رَبِّكَ فَٱرْغَب"}]}, {"id": "w7d5", "week": 7, "day": 5, "kind": "new", "surah": 93, "surahName": "الضحى", "from": 1, "to": 6, "verses": [{"k": "93:1", "t": "وَٱلضُّحَىٰ"}, {"k": "93:2", "t": "وَٱلَّيْلِ إِذَا سَجَىٰ"}, {"k": "93:3", "t": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ"}, {"k": "93:4", "t": "وَلَلْـَٔاخِرَةُ خَيْرٌ لَّكَ مِنَ ٱلْأُولَىٰ"}, {"k": "93:5", "t": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ"}, {"k": "93:6", "t": "أَلَمْ يَجِدْكَ يَتِيمًا فَـَٔاوَىٰ"}]}], "review": {"id": "w7d6", "week": 7, "day": 6, "kind": "review"}, "rest": {"id": "w7d7", "week": 7, "day": 7, "kind": "rest"}}, {"week": 8, "new": [{"id": "w8d1", "week": 8, "day": 1, "kind": "new", "surah": 93, "surahName": "الضحى", "from": 7, "to": 11, "verses": [{"k": "93:7", "t": "وَوَجَدَكَ ضَآلًّا فَهَدَىٰ"}, {"k": "93:8", "t": "وَوَجَدَكَ عَآئِلًا فَأَغْنَىٰ"}, {"k": "93:9", "t": "فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ"}, {"k": "93:10", "t": "وَأَمَّا ٱلسَّآئِلَ فَلَا تَنْهَرْ"}, {"k": "93:11", "t": "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ"}]}, {"id": "w8d2", "week": 8, "day": 2, "kind": "new", "surah": 92, "surahName": "الليل", "from": 1, "to": 6, "verses": [{"k": "92:1", "t": "وَٱلَّيْلِ إِذَا يَغْشَىٰ"}, {"k": "92:2", "t": "وَٱلنَّهَارِ إِذَا تَجَلَّىٰ"}, {"k": "92:3", "t": "وَمَا خَلَقَ ٱلذَّكَرَ وَٱلْأُنثَىٰٓ"}, {"k": "92:4", "t": "إِنَّ سَعْيَكُمْ لَشَتَّىٰ"}, {"k": "92:5", "t": "فَأَمَّا مَنْ أَعْطَىٰ وَٱتَّقَىٰ"}, {"k": "92:6", "t": "وَصَدَّقَ بِٱلْحُسْنَىٰ"}]}, {"id": "w8d3", "week": 8, "day": 3, "kind": "new", "surah": 92, "surahName": "الليل", "from": 7, "to": 12, "verses": [{"k": "92:7", "t": "فَسَنُيَسِّرُهُۥ لِلْيُسْرَىٰ"}, {"k": "92:8", "t": "وَأَمَّا مَنۢ بَخِلَ وَٱسْتَغْنَىٰ"}, {"k": "92:9", "t": "وَكَذَّبَ بِٱلْحُسْنَىٰ"}, {"k": "92:10", "t": "فَسَنُيَسِّرُهُۥ لِلْعُسْرَىٰ"}, {"k": "92:11", "t": "وَمَا يُغْنِى عَنْهُ مَالُهُۥٓ إِذَا تَرَدَّىٰٓ"}, {"k": "92:12", "t": "إِنَّ عَلَيْنَا لَلْهُدَىٰ"}]}, {"id": "w8d4", "week": 8, "day": 4, "kind": "new", "surah": 92, "surahName": "الليل", "from": 13, "to": 18, "verses": [{"k": "92:13", "t": "وَإِنَّ لَنَا لَلْـَٔاخِرَةَ وَٱلْأُولَىٰ"}, {"k": "92:14", "t": "فَأَنذَرْتُكُمْ نَارًا تَلَظَّىٰ"}, {"k": "92:15", "t": "لَا يَصْلَىٰهَآ إِلَّا ٱلْأَشْقَى"}, {"k": "92:16", "t": "ٱلَّذِى كَذَّبَ وَتَوَلَّىٰ"}, {"k": "92:17", "t": "وَسَيُجَنَّبُهَا ٱلْأَتْقَى"}, {"k": "92:18", "t": "ٱلَّذِى يُؤْتِى مَالَهُۥ يَتَزَكَّىٰ"}]}, {"id": "w8d5", "week": 8, "day": 5, "kind": "new", "surah": 92, "surahName": "الليل", "from": 19, "to": 21, "verses": [{"k": "92:19", "t": "وَمَا لِأَحَدٍ عِندَهُۥ مِن نِّعْمَةٍ تُجْزَىٰٓ"}, {"k": "92:20", "t": "إِلَّا ٱبْتِغَآءَ وَجْهِ رَبِّهِ ٱلْأَعْلَىٰ"}, {"k": "92:21", "t": "وَلَسَوْفَ يَرْضَىٰ"}]}], "review": {"id": "w8d6", "week": 8, "day": 6, "kind": "review"}, "rest": {"id": "w8d7", "week": 8, "day": 7, "kind": "rest"}}, {"week": 9, "new": [{"id": "w9d1", "week": 9, "day": 1, "kind": "new", "surah": 91, "surahName": "الشمس", "from": 1, "to": 5, "verses": [{"k": "91:1", "t": "وَٱلشَّمْسِ وَضُحَىٰهَا"}, {"k": "91:2", "t": "وَٱلْقَمَرِ إِذَا تَلَىٰهَا"}, {"k": "91:3", "t": "وَٱلنَّهَارِ إِذَا جَلَّىٰهَا"}, {"k": "91:4", "t": "وَٱلَّيْلِ إِذَا يَغْشَىٰهَا"}, {"k": "91:5", "t": "وَٱلسَّمَآءِ وَمَا بَنَىٰهَا"}]}, {"id": "w9d2", "week": 9, "day": 2, "kind": "new", "surah": 91, "surahName": "الشمس", "from": 6, "to": 10, "verses": [{"k": "91:6", "t": "وَٱلْأَرْضِ وَمَا طَحَىٰهَا"}, {"k": "91:7", "t": "وَنَفْسٍ وَمَا سَوَّىٰهَا"}, {"k": "91:8", "t": "فَأَلْهَمَهَا فُجُورَهَا وَتَقْوَىٰهَا"}, {"k": "91:9", "t": "قَدْ أَفْلَحَ مَن زَكَّىٰهَا"}, {"k": "91:10", "t": "وَقَدْ خَابَ مَن دَسَّىٰهَا"}]}, {"id": "w9d3", "week": 9, "day": 3, "kind": "new", "surah": 91, "surahName": "الشمس", "from": 11, "to": 15, "verses": [{"k": "91:11", "t": "كَذَّبَتْ ثَمُودُ بِطَغْوَىٰهَآ"}, {"k": "91:12", "t": "إِذِ ٱنۢبَعَثَ أَشْقَىٰهَا"}, {"k": "91:13", "t": "فَقَالَ لَهُمْ رَسُولُ ٱللَّهِ نَاقَةَ ٱللَّهِ وَسُقْيَـٰهَا"}, {"k": "91:14", "t": "فَكَذَّبُوهُ فَعَقَرُوهَا فَدَمْدَمَ عَلَيْهِمْ رَبُّهُم بِذَنۢبِهِمْ فَسَوَّىٰهَا"}, {"k": "91:15", "t": "وَلَا يَخَافُ عُقْبَـٰهَا"}]}, {"id": "w9d4", "week": 9, "day": 4, "kind": "new", "surah": 90, "surahName": "البلد", "from": 1, "to": 5, "verses": [{"k": "90:1", "t": "لَآ أُقْسِمُ بِهَـٰذَا ٱلْبَلَدِ"}, {"k": "90:2", "t": "وَأَنتَ حِلٌّۢ بِهَـٰذَا ٱلْبَلَدِ"}, {"k": "90:3", "t": "وَوَالِدٍ وَمَا وَلَدَ"}, {"k": "90:4", "t": "لَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ فِى كَبَدٍ"}, {"k": "90:5", "t": "أَيَحْسَبُ أَن لَّن يَقْدِرَ عَلَيْهِ أَحَدٌ"}]}, {"id": "w9d5", "week": 9, "day": 5, "kind": "new", "surah": 90, "surahName": "البلد", "from": 6, "to": 10, "verses": [{"k": "90:6", "t": "يَقُولُ أَهْلَكْتُ مَالًا لُّبَدًا"}, {"k": "90:7", "t": "أَيَحْسَبُ أَن لَّمْ يَرَهُۥٓ أَحَدٌ"}, {"k": "90:8", "t": "أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ"}, {"k": "90:9", "t": "وَلِسَانًا وَشَفَتَيْنِ"}, {"k": "90:10", "t": "وَهَدَيْنَـٰهُ ٱلنَّجْدَيْنِ"}]}], "review": {"id": "w9d6", "week": 9, "day": 6, "kind": "review"}, "rest": {"id": "w9d7", "week": 9, "day": 7, "kind": "rest"}}, {"week": 10, "new": [{"id": "w10d1", "week": 10, "day": 1, "kind": "new", "surah": 90, "surahName": "البلد", "from": 11, "to": 15, "verses": [{"k": "90:11", "t": "فَلَا ٱقْتَحَمَ ٱلْعَقَبَةَ"}, {"k": "90:12", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلْعَقَبَةُ"}, {"k": "90:13", "t": "فَكُّ رَقَبَةٍ"}, {"k": "90:14", "t": "أَوْ إِطْعَـٰمٌ فِى يَوْمٍ ذِى مَسْغَبَةٍ"}, {"k": "90:15", "t": "يَتِيمًا ذَا مَقْرَبَةٍ"}]}, {"id": "w10d2", "week": 10, "day": 2, "kind": "new", "surah": 90, "surahName": "البلد", "from": 16, "to": 20, "verses": [{"k": "90:16", "t": "أَوْ مِسْكِينًا ذَا مَتْرَبَةٍ"}, {"k": "90:17", "t": "ثُمَّ كَانَ مِنَ ٱلَّذِينَ ءَامَنُوا۟ وَتَوَاصَوْا۟ بِٱلصَّبْرِ وَتَوَاصَوْا۟ بِٱلْمَرْحَمَةِ"}, {"k": "90:18", "t": "أُو۟لَـٰٓئِكَ أَصْحَـٰبُ ٱلْمَيْمَنَةِ"}, {"k": "90:19", "t": "وَٱلَّذِينَ كَفَرُوا۟ بِـَٔايَـٰتِنَا هُمْ أَصْحَـٰبُ ٱلْمَشْـَٔمَةِ"}, {"k": "90:20", "t": "عَلَيْهِمْ نَارٌ مُّؤْصَدَةٌۢ"}]}, {"id": "w10d3", "week": 10, "day": 3, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 1, "to": 8, "verses": [{"k": "89:1", "t": "وَٱلْفَجْرِ"}, {"k": "89:2", "t": "وَلَيَالٍ عَشْرٍ"}, {"k": "89:3", "t": "وَٱلشَّفْعِ وَٱلْوَتْرِ"}, {"k": "89:4", "t": "وَٱلَّيْلِ إِذَا يَسْرِ"}, {"k": "89:5", "t": "هَلْ فِى ذَٰلِكَ قَسَمٌ لِّذِى حِجْرٍ"}, {"k": "89:6", "t": "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِعَادٍ"}, {"k": "89:7", "t": "إِرَمَ ذَاتِ ٱلْعِمَادِ"}, {"k": "89:8", "t": "ٱلَّتِى لَمْ يُخْلَقْ مِثْلُهَا فِى ٱلْبِلَـٰدِ"}]}, {"id": "w10d4", "week": 10, "day": 4, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 9, "to": 16, "verses": [{"k": "89:9", "t": "وَثَمُودَ ٱلَّذِينَ جَابُوا۟ ٱلصَّخْرَ بِٱلْوَادِ"}, {"k": "89:10", "t": "وَفِرْعَوْنَ ذِى ٱلْأَوْتَادِ"}, {"k": "89:11", "t": "ٱلَّذِينَ طَغَوْا۟ فِى ٱلْبِلَـٰدِ"}, {"k": "89:12", "t": "فَأَكْثَرُوا۟ فِيهَا ٱلْفَسَادَ"}, {"k": "89:13", "t": "فَصَبَّ عَلَيْهِمْ رَبُّكَ سَوْطَ عَذَابٍ"}, {"k": "89:14", "t": "إِنَّ رَبَّكَ لَبِٱلْمِرْصَادِ"}, {"k": "89:15", "t": "فَأَمَّا ٱلْإِنسَـٰنُ إِذَا مَا ٱبْتَلَىٰهُ رَبُّهُۥ فَأَكْرَمَهُۥ وَنَعَّمَهُۥ فَيَقُولُ رَبِّىٓ أَكْرَمَنِ"}, {"k": "89:16", "t": "وَأَمَّآ إِذَا مَا ٱبْتَلَىٰهُ فَقَدَرَ عَلَيْهِ رِزْقَهُۥ فَيَقُولُ رَبِّىٓ أَهَـٰنَنِ"}]}, {"id": "w10d5", "week": 10, "day": 5, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 17, "to": 24, "verses": [{"k": "89:17", "t": "كَلَّا ۖ بَل لَّا تُكْرِمُونَ ٱلْيَتِيمَ"}, {"k": "89:18", "t": "وَلَا تَحَـٰٓضُّونَ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ"}, {"k": "89:19", "t": "وَتَأْكُلُونَ ٱلتُّرَاثَ أَكْلًا لَّمًّا"}, {"k": "89:20", "t": "وَتُحِبُّونَ ٱلْمَالَ حُبًّا جَمًّا"}, {"k": "89:21", "t": "كَلَّآ إِذَا دُكَّتِ ٱلْأَرْضُ دَكًّا دَكًّا"}, {"k": "89:22", "t": "وَجَآءَ رَبُّكَ وَٱلْمَلَكُ صَفًّا صَفًّا"}, {"k": "89:23", "t": "وَجِا۟ىٓءَ يَوْمَئِذٍۭ بِجَهَنَّمَ ۚ يَوْمَئِذٍ يَتَذَكَّرُ ٱلْإِنسَـٰنُ وَأَنَّىٰ لَهُ ٱلذِّكْرَىٰ"}, {"k": "89:24", "t": "يَقُولُ يَـٰلَيْتَنِى قَدَّمْتُ لِحَيَاتِى"}]}], "review": {"id": "w10d6", "week": 10, "day": 6, "kind": "review"}, "rest": {"id": "w10d7", "week": 10, "day": 7, "kind": "rest"}}, {"week": 11, "new": [{"id": "w11d1", "week": 11, "day": 1, "kind": "new", "surah": 89, "surahName": "الفجر", "from": 25, "to": 30, "verses": [{"k": "89:25", "t": "فَيَوْمَئِذٍ لَّا يُعَذِّبُ عَذَابَهُۥٓ أَحَدٌ"}, {"k": "89:26", "t": "وَلَا يُوثِقُ وَثَاقَهُۥٓ أَحَدٌ"}, {"k": "89:27", "t": "يَـٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ"}, {"k": "89:28", "t": "ٱرْجِعِىٓ إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً"}, {"k": "89:29", "t": "فَٱدْخُلِى فِى عِبَـٰدِى"}, {"k": "89:30", "t": "وَٱدْخُلِى جَنَّتِى"}]}, {"id": "w11d2", "week": 11, "day": 2, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 1, "to": 7, "verses": [{"k": "88:1", "t": "هَلْ أَتَىٰكَ حَدِيثُ ٱلْغَـٰشِيَةِ"}, {"k": "88:2", "t": "وُجُوهٌ يَوْمَئِذٍ خَـٰشِعَةٌ"}, {"k": "88:3", "t": "عَامِلَةٌ نَّاصِبَةٌ"}, {"k": "88:4", "t": "تَصْلَىٰ نَارًا حَامِيَةً"}, {"k": "88:5", "t": "تُسْقَىٰ مِنْ عَيْنٍ ءَانِيَةٍ"}, {"k": "88:6", "t": "لَّيْسَ لَهُمْ طَعَامٌ إِلَّا مِن ضَرِيعٍ"}, {"k": "88:7", "t": "لَّا يُسْمِنُ وَلَا يُغْنِى مِن جُوعٍ"}]}, {"id": "w11d3", "week": 11, "day": 3, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 8, "to": 14, "verses": [{"k": "88:8", "t": "وُجُوهٌ يَوْمَئِذٍ نَّاعِمَةٌ"}, {"k": "88:9", "t": "لِّسَعْيِهَا رَاضِيَةٌ"}, {"k": "88:10", "t": "فِى جَنَّةٍ عَالِيَةٍ"}, {"k": "88:11", "t": "لَّا تَسْمَعُ فِيهَا لَـٰغِيَةً"}, {"k": "88:12", "t": "فِيهَا عَيْنٌ جَارِيَةٌ"}, {"k": "88:13", "t": "فِيهَا سُرُرٌ مَّرْفُوعَةٌ"}, {"k": "88:14", "t": "وَأَكْوَابٌ مَّوْضُوعَةٌ"}]}, {"id": "w11d4", "week": 11, "day": 4, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 15, "to": 21, "verses": [{"k": "88:15", "t": "وَنَمَارِقُ مَصْفُوفَةٌ"}, {"k": "88:16", "t": "وَزَرَابِىُّ مَبْثُوثَةٌ"}, {"k": "88:17", "t": "أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ"}, {"k": "88:18", "t": "وَإِلَى ٱلسَّمَآءِ كَيْفَ رُفِعَتْ"}, {"k": "88:19", "t": "وَإِلَى ٱلْجِبَالِ كَيْفَ نُصِبَتْ"}, {"k": "88:20", "t": "وَإِلَى ٱلْأَرْضِ كَيْفَ سُطِحَتْ"}, {"k": "88:21", "t": "فَذَكِّرْ إِنَّمَآ أَنتَ مُذَكِّرٌ"}]}, {"id": "w11d5", "week": 11, "day": 5, "kind": "new", "surah": 88, "surahName": "الغاشية", "from": 22, "to": 26, "verses": [{"k": "88:22", "t": "لَّسْتَ عَلَيْهِم بِمُصَيْطِرٍ"}, {"k": "88:23", "t": "إِلَّا مَن تَوَلَّىٰ وَكَفَرَ"}, {"k": "88:24", "t": "فَيُعَذِّبُهُ ٱللَّهُ ٱلْعَذَابَ ٱلْأَكْبَرَ"}, {"k": "88:25", "t": "إِنَّ إِلَيْنَآ إِيَابَهُمْ"}, {"k": "88:26", "t": "ثُمَّ إِنَّ عَلَيْنَا حِسَابَهُم"}]}], "review": {"id": "w11d6", "week": 11, "day": 6, "kind": "review"}, "rest": {"id": "w11d7", "week": 11, "day": 7, "kind": "rest"}}, {"week": 12, "new": [{"id": "w12d1", "week": 12, "day": 1, "kind": "new", "surah": 87, "surahName": "الأعلى", "from": 1, "to": 7, "verses": [{"k": "87:1", "t": "سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى"}, {"k": "87:2", "t": "ٱلَّذِى خَلَقَ فَسَوَّىٰ"}, {"k": "87:3", "t": "وَٱلَّذِى قَدَّرَ فَهَدَىٰ"}, {"k": "87:4", "t": "وَٱلَّذِىٓ أَخْرَجَ ٱلْمَرْعَىٰ"}, {"k": "87:5", "t": "فَجَعَلَهُۥ غُثَآءً أَحْوَىٰ"}, {"k": "87:6", "t": "سَنُقْرِئُكَ فَلَا تَنسَىٰٓ"}, {"k": "87:7", "t": "إِلَّا مَا شَآءَ ٱللَّهُ ۚ إِنَّهُۥ يَعْلَمُ ٱلْجَهْرَ وَمَا يَخْفَىٰ"}]}, {"id": "w12d2", "week": 12, "day": 2, "kind": "new", "surah": 87, "surahName": "الأعلى", "from": 8, "to": 14, "verses": [{"k": "87:8", "t": "وَنُيَسِّرُكَ لِلْيُسْرَىٰ"}, {"k": "87:9", "t": "فَذَكِّرْ إِن نَّفَعَتِ ٱلذِّكْرَىٰ"}, {"k": "87:10", "t": "سَيَذَّكَّرُ مَن يَخْشَىٰ"}, {"k": "87:11", "t": "وَيَتَجَنَّبُهَا ٱلْأَشْقَى"}, {"k": "87:12", "t": "ٱلَّذِى يَصْلَى ٱلنَّارَ ٱلْكُبْرَىٰ"}, {"k": "87:13", "t": "ثُمَّ لَا يَمُوتُ فِيهَا وَلَا يَحْيَىٰ"}, {"k": "87:14", "t": "قَدْ أَفْلَحَ مَن تَزَكَّىٰ"}]}, {"id": "w12d3", "week": 12, "day": 3, "kind": "new", "surah": 87, "surahName": "الأعلى", "from": 15, "to": 19, "verses": [{"k": "87:15", "t": "وَذَكَرَ ٱسْمَ رَبِّهِۦ فَصَلَّىٰ"}, {"k": "87:16", "t": "بَلْ تُؤْثِرُونَ ٱلْحَيَوٰةَ ٱلدُّنْيَا"}, {"k": "87:17", "t": "وَٱلْـَٔاخِرَةُ خَيْرٌ وَأَبْقَىٰٓ"}, {"k": "87:18", "t": "إِنَّ هَـٰذَا لَفِى ٱلصُّحُفِ ٱلْأُولَىٰ"}, {"k": "87:19", "t": "صُحُفِ إِبْرَٰهِيمَ وَمُوسَىٰ"}]}, {"id": "w12d4", "week": 12, "day": 4, "kind": "new", "surah": 86, "surahName": "الطارق", "from": 1, "to": 6, "verses": [{"k": "86:1", "t": "وَٱلسَّمَآءِ وَٱلطَّارِقِ"}, {"k": "86:2", "t": "وَمَآ أَدْرَىٰكَ مَا ٱلطَّارِقُ"}, {"k": "86:3", "t": "ٱلنَّجْمُ ٱلثَّاقِبُ"}, {"k": "86:4", "t": "إِن كُلُّ نَفْسٍ لَّمَّا عَلَيْهَا حَافِظٌ"}, {"k": "86:5", "t": "فَلْيَنظُرِ ٱلْإِنسَـٰنُ مِمَّ خُلِقَ"}, {"k": "86:6", "t": "خُلِقَ مِن مَّآءٍ دَافِقٍ"}]}, {"id": "w12d5", "week": 12, "day": 5, "kind": "new", "surah": 86, "surahName": "الطارق", "from": 7, "to": 12, "verses": [{"k": "86:7", "t": "يَخْرُجُ مِنۢ بَيْنِ ٱلصُّلْبِ وَٱلتَّرَآئِبِ"}, {"k": "86:8", "t": "إِنَّهُۥ عَلَىٰ رَجْعِهِۦ لَقَادِرٌ"}, {"k": "86:9", "t": "يَوْمَ تُبْلَى ٱلسَّرَآئِرُ"}, {"k": "86:10", "t": "فَمَا لَهُۥ مِن قُوَّةٍ وَلَا نَاصِرٍ"}, {"k": "86:11", "t": "وَٱلسَّمَآءِ ذَاتِ ٱلرَّجْعِ"}, {"k": "86:12", "t": "وَٱلْأَرْضِ ذَاتِ ٱلصَّدْعِ"}]}], "review": {"id": "w12d6", "week": 12, "day": 6, "kind": "review"}, "rest": {"id": "w12d7", "week": 12, "day": 7, "kind": "rest"}}], "rules": [{"week": 1, "title": "النون الساكنة والتنوين: الإظهار", "body": "إذا جاء بعد النون الساكنة أو التنوين حرف من حروف الحلق الستة (ء هـ ع ح غ خ) نُطقت النون واضحة، بلا غنة ولا إدغام. هذا هو الإظهار الحلقي، وهو الأصل الذي تُقاس عليه بقية الأحكام.", "example": {"k": "1:7", "t": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", "w": "أَنْعَمْتَ"}, "where": "week"}, {"week": 2, "title": "الإدغام: بغنة وبغير غنة", "body": "إذا جاء بعد النون الساكنة أو التنوين حرف من (ي ن م و) أُدغمت النون فيه مع غنة، وحروفه مجموعة في «ينمو». وإذا جاء بعدها لام أو راء أُدغمت بلا غنة. الفرق بينهما في مدة الغنة، لا في الإدغام نفسه.", "example": {"k": "99:7", "t": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ", "w": "فَمَن يَعْمَلْ"}, "where": "programme"}, {"week": 3, "title": "الإقلاب", "body": "إذا جاء بعد النون الساكنة أو التنوين حرف الباء، قُلبت النون ميمًا مخفاة بغنة: تُكتب نونًا وتُنطق ميمًا. أشهر مواضعه «مِن بَعْدِ»، وعلامته في المصحف نون صغيرة فوقها ميم.", "example": {"k": "98:4", "t": "وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَـٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ", "w": "مِنۢ بَعْدِ"}, "where": "programme"}, {"week": 4, "title": "الإخفاء الحقيقي", "body": "إذا جاء بعد النون الساكنة أو التنوين أحد الحروف الخمسة عشر الباقية، أُخفيت النون: لا هي ظاهرة ولا مدغمة، مع بقاء الغنة مقدار حركتين. وهو أكثر أحكام النون وقوعًا في القرآن.", "example": {"k": "114:4", "t": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", "w": "مِن شَرِّ"}, "where": "programme"}, {"week": 5, "title": "الميم الساكنة: الإخفاء الشفوي والإدغام والإظهار", "body": "للميم الساكنة ثلاثة أحكام: الإخفاء الشفوي إذا جاء بعدها باء، والإدغام الشفوي (المثلين) إذا جاء بعدها ميم، والإظهار الشفوي مع بقية الحروف. والغنة في الإخفاء والإدغام مقدار حركتين.", "example": {"k": "100:11", "t": "إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍ لَّخَبِيرٌۢ", "w": "رَبَّهُم بِهِمْ"}, "where": "week"}, {"week": 6, "title": "المد الطبيعي والمد الفرعي", "body": "المد الطبيعي: حرف مد (ا و ي) لا قبله همز ولا بعده همز ولا سكون، يُمَد حركتين، مثل «نَسْتَعِينُ». والفرعي زائد: المتصل إذا اجتمع حرف المد والهمز في كلمة واحدة وجب مده، مثل «جَاءَ»، والمنفصل إذا كان الهمز في كلمة أخرى جاز مده.", "example": {"k": "108:1", "t": "إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ", "w": "إِنَّآ أَعْطَيْنَـٰكَ"}, "where": "programme"}, {"week": 7, "title": "المد العارض للسكون والمد اللازم", "body": "إذا وقفت على آخر الكلمة وكان قبل الحرف الأخير حرف مد، فهذا مد عارض للسكون، يُمَد من حركتين إلى ست، مثل الوقف على «ٱلْعَٰلَمِينَ». وإذا جاء بعد حرف المد حرف ساكن لازم في الوصل والوقف فهو مد لازم يُمَد ست حركات.", "example": {"k": "1:7", "t": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", "w": "ٱلضَّآلِّينَ"}, "where": "programme"}, {"week": 8, "title": "القلقلة", "body": "حروف القلقلة خمسة مجموعة في «قطب جد» (ق ط ب ج د). إذا سكن أحدها قُلقل عند النطق: قلقلة كبرى عند الوقف مثل «أَحَدْ»، وصغرى في وسط الكلام. وهي نبرة خفيفة تُسمع عند الحرف الساكن.", "example": {"k": "93:9", "t": "فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ", "w": "تَقْهَرْ"}, "where": "week"}, {"week": 9, "title": "لام التعريف ولام لفظ الجلالة", "body": "لام التعريف تُدغم في الحروف الشمسية فتصير مشددة (الشمس)، وتُظهر مع الحروف القمرية (القمر). ولام لفظ الجلالة تُفخَّم بعد فتح أو ضم، وتُرقَّق بعد كسر، مثل «بِسْمِ ٱللَّهِ».", "example": {"k": "91:1", "t": "وَٱلشَّمْسِ وَضُحَىٰهَا", "w": "وَٱلشَّمْسِ"}, "where": "week"}, {"week": 10, "title": "التفخيم والترقيق في الراء", "body": "الراء تُفخَّم إذا كانت مفتوحة أو مضمومة أو ساكنة بعد فتح أو ضم، وتُرقَّق إذا كانت مكسورة أو ساكنة بعد كسر. والتفخيم والترقيق من أدق ما يُميّز التلاوة، ويُسمع الفرق بين «رَبِّ» و«رِزْقًا».", "example": {"k": "89:6", "t": "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِعَادٍ", "w": "رَبُّكَ"}, "where": "week"}, {"week": 11, "title": "الغنة وهمزة الوصل والقطع", "body": "الغنة صفة لازمة للنون والميم، وتظهر كاملة في المشددتين (إِنَّ، ثُمَّ) بمقدار حركتين. وهمزة الوصل تُنطق في الابتداء وتسقط في الوصل مثل «ٱلْحَمْدُ»، وهمزة القطع تُنطق دائمًا مثل «أَعُوذُ».", "example": {"k": "88:5", "t": "تُسْقَىٰ مِنْ عَيْنٍ ءَانِيَةٍ", "w": "ءَانِيَةٍ"}, "where": "week"}, {"week": 12, "title": "الوقف والابتداء وعلامات الوقف", "body": "الوقف ينقسم إلى تام وكافٍ وحسن وقبيح، والمقصود أن تقف حيث تمَّ المعنى. وعلامات الوقف في المصحف: (م) وقف لازم، (لا) لا تقف، (ج) وقف جائز، (قلى) الوقف أولى، (صلى) الوصل أولى.", "example": {"k": "87:7", "t": "إِلَّا مَا شَآءَ ٱللَّهُ ۚ إِنَّهُۥ يَعْلَمُ ٱلْجَهْرَ وَمَا يَخْفَىٰ", "w": "ٱللَّهُ"}, "where": "week"}], "names": {"1": "الفاتحة", "2": "البقرة", "3": "آل عمران", "4": "النساء", "5": "المائدة", "6": "الأنعام", "7": "الأعراف", "8": "الأنفال", "9": "التوبة", "10": "يونس", "11": "هود", "12": "يوسف", "13": "الرعد", "14": "ابراهيم", "15": "الحجر", "16": "النحل", "17": "الإسراء", "18": "الكهف", "19": "مريم", "20": "طه", "21": "الأنبياء", "22": "الحج", "23": "المؤمنون", "24": "النور", "25": "الفرقان", "26": "الشعراء", "27": "النمل", "28": "القصص", "29": "العنكبوت", "30": "الروم", "31": "لقمان", "32": "السجدة", "33": "الأحزاب", "34": "سبإ", "35": "فاطر", "36": "يس", "37": "الصافات", "38": "ص", "39": "الزمر", "40": "غافر", "41": "فصلت", "42": "الشورى", "43": "الزخرف", "44": "الدخان", "45": "الجاثية", "46": "الأحقاف", "47": "محمد", "48": "الفتح", "49": "الحجرات", "50": "ق", "51": "الذاريات", "52": "الطور", "53": "النجم", "54": "القمر", "55": "الرحمن", "56": "الواقعة", "57": "الحديد", "58": "المجادلة", "59": "الحشر", "60": "الممتحنة", "61": "الصف", "62": "الجمعة", "63": "المنافقون", "64": "التغابن", "65": "الطلاق", "66": "التحريم", "67": "الملك", "68": "القلم", "69": "الحاقة", "70": "المعارج", "71": "نوح", "72": "الجن", "73": "المزمل", "74": "المدثر", "75": "القيامة", "76": "الانسان", "77": "المرسلات", "78": "النبإ", "79": "النازعات", "80": "عبس", "81": "التكوير", "82": "الإنفطار", "83": "المطففين", "84": "الإنشقاق", "85": "البروج", "86": "الطارق", "87": "الأعلى", "88": "الغاشية", "89": "الفجر", "90": "البلد", "91": "الشمس", "92": "الليل", "93": "الضحى", "94": "الشرح", "95": "التين", "96": "العلق", "97": "القدر", "98": "البينة", "99": "الزلزلة", "100": "العاديات", "101": "القارعة", "102": "التكاثر", "103": "العصر", "104": "الهمزة", "105": "الفيل", "106": "قريش", "107": "الماعون", "108": "الكوثر", "109": "الكافرون", "110": "النصر", "111": "المسد", "112": "الإخلاص", "113": "الفلق", "114": "الناس"}};</script>
+<script>(function () {
+  "use strict";
+  var P = window.PLAN;
+  var DAYS = P.days, WEEKS = P.weeks, RULES = P.rules;
+  var AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------- storage ---------- */
+  var KEY = "hifz-plan-v1";
+  var S = { done: {}, slips: {}, cur: null };
+  try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function doneCount() { return DAYS.filter(function (d) { return S.done[d.id]; }).length; }
+
+  function byId(id) {
+    var m = /^w(\d+)d(\d+)$/.exec(id); if (!m) return null;
+    var wk = +m[1], dy = +m[2], w = WEEKS[wk - 1];
+    if (dy <= 5) return w["new"][dy - 1];
+    return dy === 6 ? w.review : w.rest;
+  }
+  function nextUndone() {
+    for (var i = 0; i < DAYS.length; i++) if (!S.done[DAYS[i].id]) return DAYS[i].id;
+    return DAYS[DAYS.length - 1].id;
+  }
+  function currentId() {
+    if (S.cur && byId(S.cur)) return S.cur;
+    return nextUndone();
+  }
+
+  /* ---------- audio ---------- */
+  var audio = new Audio(); audio.preload = "auto";
+  var q = { list: [], i: 0, rep: 1, count: 0 };
+  var nowKey = null;
+  function src(k) {
+    var p = k.split(":"), s = ("00" + p[0]).slice(-3), a = ("00" + p[1]).slice(-3);
+    return "https://everyayah.com/data/Minshawy_Murattal_128kbps/" + s + a + ".mp3";
+  }
+  function mark(k) {
+    nowKey = k;
+    document.querySelectorAll(".v").forEach(function (n) {
+      n.classList.toggle("on", n.getAttribute("data-k") === k);
+    });
+  }
+  function stopAudio() {
+    q = { list: [], i: 0, rep: 1, count: 0 };
+    audio.pause(); audio.removeAttribute("src"); mark(null);
+    var pb = document.getElementById("playAll"); if (pb) pb.setAttribute("aria-pressed", "false");
+  }
+  function playVerse(k) {
+    q = { list: [], i: 0, rep: 1, count: 0 };
+    audio.src = src(k); mark(k); audio.play().catch(function () { toast("تعذّر تشغيل الصوت — تحقّق من الاتصال"); });
+  }
+  function playList(keys, rep) {
+    if (!keys.length) return;
+    q = { list: keys.slice(), i: 0, rep: rep || 1, count: 0 };
+    var pb = document.getElementById("playAll"); if (pb) pb.setAttribute("aria-pressed", "true");
+    audio.src = src(q.list[0]); mark(q.list[0]);
+    audio.play().catch(function () { toast("تعذّر تشغيل الصوت — تحقّق من الاتصال"); });
+  }
+  audio.addEventListener("ended", function () {
+    if (!q.list.length) { mark(null); return; }
+    q.count++;
+    if (q.count < q.rep) { audio.currentTime = 0; audio.play(); return; }
+    q.count = 0; q.i++;
+    if (q.i >= q.list.length) { stopAudio(); return; }
+    audio.src = src(q.list[q.i]); mark(q.list[q.i]); audio.play();
+  });
+  audio.addEventListener("error", function () {
+    if (audio.getAttribute("src")) toast("تعذّر تحميل هذا المقطع — تحقّق من الاتصال");
+  });
+  var REP = 3;
+
+  /* ---------- toast ---------- */
+  var tT;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    document.getElementById("toastText").textContent = msg;
+    t.classList.add("on"); clearTimeout(tT);
+    tT = setTimeout(function () { t.classList.remove("on"); }, 3200);
+  }
+
+  /* ---------- today card ---------- */
+  function verseHTML(v, hl) {
+    var t = esc(v.t);
+    if (hl && v.w) {
+      var w = esc(v.w);
+      var i = t.indexOf(w);
+      if (i >= 0) t = t.slice(0, i) + "<mark>" + w + "</mark>" + t.slice(i + w.length);
+    }
+    return '<div class="v" data-k="' + v.k + '"><div><div class="txt">' + t + "</div></div>" +
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">' +
+      '<button class="play" data-play="' + v.k + '" aria-label="استمع للآية">' + ICON_PLAY + "</button>" +
+      '<span class="num">' + ar(+v.k.split(":")[1]) + "</span></div></div>";
+  }
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+  var STEPS = [
+    ["استعذ وسمِّ، واقرأ ورد اليوم نظرًا مرة واحدة من المصحف", "١ د"],
+    ["كرِّر الآية الأولى خمس مرات نظرًا، ثم ثلاث مرات من غير نظر", "٤ د"],
+    ["صِل الآية بما قبلها ثلاث مرات حتى يتماسك أول الورد بآخره", "٣ د"],
+    ["صلِّ بورِد اليوم في فرض واحد على الأقل — التثبيت بالاستعمال", "٣ د"],
+    ["استمع للورد بصوت المنشاوي مرتين وتابِع بأصبعك على المصحف", "٣ د"],
+    ["قاعدة الأسبوع: اقرأها، ثم طابِقها على الكلمة المعلَّمة في وردك", "٢ د"],
+    ["علِّم اليوم في السجل، واكتب في الملاحظة ما تعثّرت فيه", "١ د"]
+  ];
+
+  function ruleForWeek(wk) { return RULES[wk - 1]; }
+
+  function ruleBox(r) {
+    var e = r.example;
+    var where = r.where === "week" ? "من ورد هذا الأسبوع" : "من ورد سابق في البرنامج";
+    var html = '<div class="rule"><h3>' + esc(r.title) + " <em>قاعدة الأسبوع " + ar(r.week) + "</em></h3><p>" + esc(r.body) + "</p>";
+    if (e) {
+      html += '<div class="ex"><div><div class="q">' + esc(e.t).replace(esc(e.w), "<mark>" + esc(e.w) + "</mark>") + "</div>" +
+        '<div class="k">' + where + " · سورة " + (P.names[e.k.split(":")[0]] || "") + " · الآية " + ar(+e.k.split(":")[1]) + "</div></div>" +
+        '<button class="play" data-play="' + e.k + '" aria-label="استمع للمثال">' + ICON_PLAY + "</button></div>";
+    }
+    return html + "</div>";
+  }
+
+  function renderToday() {
+    var d = byId(currentId());
+    var box = document.getElementById("todayCard");
+    var head, body = "", keys = [];
+    var wk = d.week;
+
+    if (d.kind === "new") {
+      head = '<div class="today-top"><span class="daytag">الأسبوع ' + ar(wk) + " · اليوم " + ar(d.day) + "</span>" +
+        (S.done[d.id] ? '<span class="daytag" style="background:#eef7f4">تمّ إنجازه ✓</span>' : "") + "</div>" +
+        '<div class="portion">سورة ' + esc(d.surahName) + "<small>من الآية " + ar(d.from) + " إلى " + ar(d.to) + "</small></div>";
+      keys = d.verses.map(function (v) { return v.k; });
+      body = '<div class="verses">' + d.verses.map(function (v) { return verseHTML(v); }).join("") + "</div>";
+    } else if (d.kind === "review") {
+      var w = WEEKS[wk - 1];
+      keys = w["new"].reduce(function (a, x) { return a.concat(x.verses.map(function (v) { return v.k; })); }, []);
+      head = '<div class="today-top"><span class="daytag">الأسبوع ' + ar(wk) + " · يوم المراجعة</span></div>" +
+        '<div class="portion">مراجعة الأسبوع ' + ar(wk) + "<small>لا حفظ جديد اليوم</small></div>";
+      body = '<p class="muted" style="margin-top:10px">اقرأ ورد الأسبوع كله من غير نظر، ثم استمع له كاملًا مرة واحدة. ما تعثّرت فيه أعد تثبيته اليوم، ولا تنتقل حتى يمرّ الأسبوع سليمًا.</p>' +
+        '<div class="verses">' + w["new"].map(function (x) {
+          return '<div class="v"><div><div class="dt" style="font-weight:600">سورة ' + esc(x.surahName) + " — الآيات " + ar(x.from) + "–" + ar(x.to) + "</div></div>" +
+            '<button class="play" data-play-list="' + x.verses.map(function (v) { return v.k; }).join(",") + '" aria-label="استمع للورد">' + ICON_PLAY + "</button></div>";
+        }).join("") + "</div>";
+    } else {
+      head = '<div class="today-top"><span class="daytag">الأسبوع ' + ar(wk) + " · يوم سماع وراحة</span></div>" +
+        '<div class="portion">سماع وراحة<small>لا حفظ جديد ولا مراجعة شاقة</small></div>';
+      var w2 = WEEKS[wk - 1];
+      keys = w2["new"].reduce(function (a, x) { return a.concat(x.verses.map(function (v) { return v.k; })); }, []);
+      body = '<p class="muted" style="margin-top:10px">استمع لورد الأسبوع كاملًا، واقرأ قاعدة الأسبوع مرة واحدة. الراحة جزء من الخطة، لا انقطاع عنها.</p>';
+    }
+
+    var steps = STEPS.map(function (s) { return "<li><span>" + s[0] + '</span><span class="min">' + s[1] + "</span></li>"; }).join("");
+
+    box.innerHTML = head + body +
+      '<div class="controls">' +
+      '<button class="btn primary" id="playAll" data-play-all="' + keys.join(",") + '">' + ICON_PLAY + " شغّل الورد</button>" +
+      '<span class="rep" role="group" aria-label="عدد التكرار">' +
+      '<button data-rep="1" aria-pressed="false">×' + ar(1) + "</button>" +
+      '<button data-rep="3" aria-pressed="true">×' + ar(3) + "</button>" +
+      '<button data-rep="5" aria-pressed="false">×' + ar(5) + "</button></span>" +
+      '<button class="btn ghost" id="stopBtn">إيقاف</button>' +
+      "</div>" +
+      (d.kind === "new" ? '<ol class="steps">' + steps + "</ol>" + ruleBox(ruleForWeek(wk)) : "") +
+      '<div class="controls" style="margin-top:16px">' +
+      '<button class="btn primary" id="doneBtn">' + (S.done[d.id] ? "إنجازه مسجَّل ✓" : "أنجزت ورد اليوم") + "</button>" +
+      '<button class="btn" id="slipBtn">تعثّرت اليوم</button>' +
+      "</div>";
+
+    box.querySelectorAll("[data-play]").forEach(function (b) {
+      b.addEventListener("click", function () { playVerse(b.getAttribute("data-play")); });
+    });
+    box.querySelectorAll("[data-play-list]").forEach(function (b) {
+      b.addEventListener("click", function () { playList(b.getAttribute("data-play-list").split(","), REP); });
+    });
+    var pa = box.querySelector("#playAll");
+    if (pa) pa.addEventListener("click", function () {
+      if (pa.getAttribute("aria-pressed") === "true") { stopAudio(); return; }
+      playList(keys, REP);
+    });
+    box.querySelector("#stopBtn").addEventListener("click", stopAudio);
+    box.querySelectorAll("[data-rep]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        REP = +b.getAttribute("data-rep");
+        box.querySelectorAll("[data-rep]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        toast("التكرار: " + ar(REP) + " مرات لكل آية");
+      });
+    });
+    box.querySelector("#doneBtn").addEventListener("click", function () {
+      S.done[d.id] = Date.now(); save();
+      toast("سُجّل. الورد القادم جاهز.");
+      S.cur = nextUndone(); save();
+      renderAll(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    box.querySelector("#slipBtn").addEventListener("click", function () {
+      S.slips[d.id] = (S.slips[d.id] || 0) + 1; save();
+      toast("سُجّل تعثّر. القاعدة: لا تعوّض بمضاعفة الغد — اقرأ الورد نظرًا فقط، وأكمل غدًا.");
+      document.getElementById("slip").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  /* ---------- weeks ---------- */
+  function renderWeeks() {
+    var host = document.getElementById("weeksList");
+    host.innerHTML = "";
+    var curId = currentId();
+    WEEKS.forEach(function (w) {
+      var det = el("details", "week");
+      var doneW = w["new"].filter(function (d) { return S.done[d.id]; }).length;
+      var r = ruleForWeek(w.week);
+      det.innerHTML = "<summary><div><div class=\"wt\">الأسبوع " + ar(w.week) + "</div>" +
+        '<div class="ws">' + esc(r.title) + "</div></div>" +
+        '<span class="wprog">' + ar(doneW) + " من " + ar(5) + "</span></summary>";
+      var days = el("div", "days");
+      w["new"].forEach(function (d) {
+        days.appendChild(dayRow(d, curId, "سورة " + d.surahName + " · من الآية " + ar(d.from) + " إلى " + ar(d.to)));
+      });
+      days.appendChild(dayRow(w.review, curId, "مراجعة الأسبوع"));
+      days.appendChild(dayRow(w.rest, curId, "سماع وراحة"));
+      det.appendChild(days);
+      if (w.week === byId(curId).week) det.open = true;
+      host.appendChild(det);
+    });
+  }
+  function dayRow(d, curId, sub) {
+    var b = el("button", "dayrow" + (S.done[d.id] ? " done" : "") + (d.id === curId ? " sel" : ""));
+    b.innerHTML = '<span class="dn">' + (S.done[d.id] ? "✓" : "") + "</span>" +
+      '<span><span class="dt">' + (d.kind === "new" ? "اليوم " + ar(d.day) : (d.kind === "review" ? "اليوم ٦ · مراجعة" : "اليوم ٧ · راحة")) + "</span>" +
+      '<div class="ds">' + esc(sub) + "</div></span>" +
+      '<span class="ds">' + (d.id === curId ? "مفتوح" : "افتح") + "</span>";
+    b.addEventListener("click", function () {
+      S.cur = d.id; save(); renderAll();
+      document.getElementById("today").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return b;
+  }
+
+  /* ---------- review / slip / support ---------- */
+  var REVIEW = [
+    ["الدورة القريبة — كل يوم", "ورد الأمس وورد اليوم قبل الجديد. لا تبدأ حفظًا جديدًا قبل أن تقرأ ورد الأمس من غير نظر. هذا هو الحزام الذي يمنع الورد من التفلّت."],
+    ["الدورة المتوسطة — مرتين في الأسبوع", "كل ما حفظته في الشهر الأخير. يوم المراجعة (اليوم السادس) ويوم آخر تختاره. اقرأه نظرًا مرة، ثم من غير نظر."],
+    ["الدورة البعيدة — مرة في الأسبوع", "دور على كل ما سبق: كل أسبوع جزء أو نصف جزء بالتناسب مع ما حفظته. لو لم تستطع قراءة صفحة بلا نظر، فهي لم تُحفظ: أعِدها حفظًا جديدًا بخطة مصغّرة."]
+  ];
+  var SLIP = [
+    ["فاتك يوم واحد", "لا تعوّض بمضاعفة ورد الغد. اقرأ ورد اليوم الفائت نظرًا مرة واحدة فقط، ثم امضِ على ورد الغد كما هو. التعويض هو أول خطوة في الانقطاع."],
+    ["فاتك أسبوع", "أوقِف الجديد أسبوعًا كاملًا، وأعِد مراجعة الأسبوع الفائت وحده. بعدها ارجع للورد الجديد من حيث توقفت، لا من حيث كان يفترض أن تكون."],
+    ["نسيت وردًا قديمًا", "انزل به درجة: من «مراجعة» إلى «حفظ جديد مصغّر». خُذ نصفه وردًا لثلاثة أيام، ثم أضِف النصف الثاني. لا تحاول إصلاح شهر في يوم."],
+    ["فقدت الحماس", "أنزِل الورد إلى النصف لمدة أسبوعين، ولا تتوقف. القليل الدائم أنفع من الكثير المنقطع. الحد الأدنى في أسوأ يوم: اقرأ الورد نظرًا مرة واحدة، وسجّله."]
+  ];
+  var SUPPORT = [
+    ["مخارج الحروف", "خمسة مخارج عامة: الجوف (حروف المد)، الحلق (ء هـ ع ح غ خ)، اللسان (أكثر الحروف)، الشفتان (ف و ب م)، الخيشوم (الغنة). معرفة المخرج تجعل الحرف واضحًا لا مختلطًا بغيره."],
+    ["صفات الحروف", "أشهر الصفات: الهمس (مثل السين والتاء) والجهر (مثل الباء والدال)، والشدة (مثل الطاء) والتوسط والرخاوة. بها يُعرف الفرق بين الحروف المتقاربة مثل الثاء والسين."],
+    ["همزة الوصل وهمزة القطع", "همزة الوصل تُنطق في الابتداء وتسقط في الوصل، وتُكتب ألفًا بلا رأس: «ٱلْحَمْدُ». وهمزة القطع تُنطق دائمًا وتُكتب برأس: «أَعُوذُ». الفرق يظهر عند وصل الكلام."],
+    ["الاستعاذة والبسملة", "الاستعاذة عند بدء التلاوة، والبسملة عند بدء كل سورة إلا براءة. لك فيهما أوجه: الجهر بهما، أو الإسرار، أو الجهر بالاستعاذة فقط. اختر وجهًا واحدًا والتزم به."],
+    ["السكتات في رواية حفص", "أربع سكتات مشهورة: بين «عِوَجًا» و«قَيِّمًا» في الكهف، وبين «مَرْقَدِنَا» و«هَذَا» في يس، وبين «مَنْ» و«رَاقٍ» في القيامة، وبين «مَنْ» و«مَا» في المطففين."],
+    ["آداب التلاوة", "طهارة، وسواك، واستقبال القبلة إن تيسّر، وخفض صوت بلا إفراط، وتدبّر المعنى. والغاية من الحفظ أن تُصلي بما حفظت، فابدأ بوردك في فرض من اليوم نفسه."]
+  ];
+  function renderBoxes(host, arr, warn) {
+    document.getElementById(host).innerHTML = arr.map(function (x) {
+      return '<div class="box' + (warn ? " warn" : "") + '"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>";
+    }).join("");
+  }
+
+  /* ---------- rules ---------- */
+  function renderRules() {
+    document.getElementById("rulesList").innerHTML = RULES.map(function (r) {
+      var e = r.example;
+      var where = r.where === "week" ? "من ورد هذا الأسبوع" : "من ورد سابق في البرنامج";
+      var ex = e ? '<div class="ex"><div><div class="q">' + esc(e.t).replace(esc(e.w), "<mark>" + esc(e.w) + "</mark>") + "</div>" +
+        '<div class="k">' + where + " · سورة " + (P.names[e.k.split(":")[0]] || "") + " · الآية " + ar(+e.k.split(":")[1]) + "</div></div>" +
+        '<button class="play" data-play="' + e.k + '" aria-label="استمع للمثال">' + ICON_PLAY + "</button></div>" : "";
+      return '<div class="rcard"><span class="wn">الأسبوع ' + ar(r.week) + "</span><h3>" + esc(r.title) + "</h3><p>" + esc(r.body) + "</p>" + ex + "</div>";
+    }).join("");
+    document.querySelectorAll("#rulesList [data-play]").forEach(function (b) {
+      b.addEventListener("click", function () { playVerse(b.getAttribute("data-play")); });
+    });
+  }
+
+  /* ---------- progress ---------- */
+  function renderProgress() {
+    var n = doneCount();
+    document.getElementById("bar").style.width = (n / DAYS.length * 100) + "%";
+    document.getElementById("count").textContent = ar(n) + " من " + ar(DAYS.length);
+  }
+
+  function renderAll() { renderToday(); renderWeeks(); renderProgress(); }
+  window.HIFZ_STOP = stopAudio;
+
+  renderBoxes("reviewBoxes", REVIEW, false);
+  renderBoxes("slipBoxes", SLIP, true);
+  renderBoxes("supportList", SUPPORT, false);
+  renderRules();
+  renderAll();
+  if (!S.cur) { S.cur = nextUndone(); save(); }
+})();
+</script>
+<script>(function () {
+  "use strict";
+  var P = window.PLAN;
+  var AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+  /* ---------- verse list ---------- */
+  var V = [];
+  P.days.forEach(function (d) {
+    d.verses.forEach(function (v) {
+      V.push({ k: v.k, t: v.t, surah: d.surahName, day: d.id });
+    });
+  });
+  var byKey = {}; V.forEach(function (v) { byKey[v.k] = v; });
+
+  /* ---------- storage ---------- */
+  var KEY = "hifz-sama-v1";
+  var S = { ok: {}, tries: {}, cur: null };
+  try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function okCount() { return V.filter(function (v) { return S.ok[v.k]; }).length; }
+  function curKey() {
+    if (S.cur && byKey[S.cur]) return S.cur;
+    for (var i = 0; i < V.length; i++) if (!S.ok[V[i].k]) return V[i].k;
+    return V[0].k;
+  }
+  function idxOf(k) { for (var i = 0; i < V.length; i++) if (V[i].k === k) return i; return 0; }
+
+  /* ---------- text matching ---------- */
+  var DIA = /[\u064B-\u0652\u0653-\u0655\u0670\u0640\u06D6-\u06ED\u06E1\u06E2\u06E5-\u06E8]/g;
+  function norm(w) {
+    return String(w).replace(DIA, "")
+      .replace(/[\u0623\u0625\u0622\u0671\u0627\u0670]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A").replace(/\u0626/g, "\u064A")
+      .replace(/\u0624/g, "\u0648").replace(/\u0629/g, "\u0647")
+      .replace(/[^\u0621-\u064A]/g, "");
+  }
+  function words(t) { return String(t).split(/\s+/).filter(function (x) { return norm(x).length > 0; }); }
+  function lev(a, b) {
+    var m = a.length, n = b.length, prev = [], cur, i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur = [i];
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function wordEq(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    var L = Math.max(a.length, b.length);
+    if (Math.abs(a.length - b.length) > Math.max(2, Math.round(L * 0.4))) return false;
+    var s = 1 - lev(a, b) / L;
+    var m = Math.min(a.length, b.length);
+    return s >= (m <= 3 ? 0.9 : 0.7);
+  }
+  function align(target, spoken) {
+    var n = target.length, m = spoken.length, i, j;
+    var dp = [];
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) {
+      dp[i][j] = wordEq(target[i - 1], spoken[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+    var hit = new Array(n).fill(false);
+    i = n; j = m;
+    while (i > 0 && j > 0) {
+      if (wordEq(target[i - 1], spoken[j - 1])) { hit[i - 1] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+      else j--;
+    }
+    return { hit: hit, score: dp[n][m] / (n || 1) };
+  }
+
+  /* ---------- audio ---------- */
+  var audio = new Audio(); audio.preload = "auto";
+  function src(k) {
+    var p = k.split(":"), s = ("00" + p[0]).slice(-3), a = ("00" + p[1]).slice(-3);
+    return "https://everyayah.com/data/Minshawy_Murattal_128kbps/" + s + a + ".mp3";
+  }
+  function playVerse(k) {
+    if (window.HIFZ_STOP) window.HIFZ_STOP();
+    audio.src = src(k);
+    audio.play().catch(function () { toast("تعذّر تشغيل الصوت — تحقّق من الاتصال"); });
+  }
+  var tT;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    document.getElementById("toastText").textContent = msg;
+    t.classList.add("on"); clearTimeout(tT);
+    tT = setTimeout(function () { t.classList.remove("on"); }, 3400);
+  }
+
+  /* ---------- speech ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false, finalText = "", stopTimer = null;
+  if (SR) {
+    rec = new SR();
+    rec.lang = "ar-SA";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 3;
+    rec.onresult = function (e) {
+      var interim = "";
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var r = e.results[i];
+        if (r.isFinal) {
+          var best = r[0].transcript, bs = -1;
+          for (var q = 0; q < r.length; q++) {
+            var sc = quickScore(r[q].transcript);
+            if (sc > bs) { bs = sc; best = r[q].transcript; }
+          }
+          finalText += " " + best;
+        } else interim += " " + r[0].transcript;
+      }
+      setTranscript((finalText + " " + interim).trim());
+      clearTimeout(stopTimer);
+      stopTimer = setTimeout(function () { if (listening) rec.stop(); }, 4500);
+    };
+    rec.onerror = function (e) {
+      listening = false;
+      renderState();
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        toast("المتصفح لم يأذن باستخدام الميكروفون. اسمح به من إعدادات الموقع ثم أعد المحاولة.");
+      } else if (e.error === "no-speech") {
+        toast("لم أسمع صوتًا. قرّب الميكروفون وابدأ التسميع.");
+      } else if (e.error === "network") {
+        toast("التعرّف على الصوت يحتاج إنترنت. تحقّق من الاتصال.");
+      } else {
+        toast("توقّف الاستماع (" + e.error + "). أعد المحاولة.");
+      }
+    };
+    rec.onend = function () {
+      listening = false; renderState();
+      if (finalText.trim()) evaluate(finalText);
+      else setTranscript("");
+    };
+  }
+
+  var transcript = "";
+  function setTranscript(t) {
+    transcript = t;
+    var el = document.getElementById("transcript");
+    if (el) el.textContent = t || "…";
+  }
+
+  /* ---------- render ---------- */
+  var lastResult = null;
+
+  function verseHTML(v) {
+    var ws = words(v.t);
+    var hl = lastResult && lastResult.key === v.k ? lastResult.hit : null;
+    var spans = [], wi = 0;
+    String(v.t).split(/(\s+)/).forEach(function (part) {
+      if (/^\s+$/.test(part) || norm(part).length === 0) { spans.push(esc(part)); return; }
+      var cls = "samaword";
+      if (hl && wi < hl.length) cls += hl[wi] ? " hit" : " miss";
+      wi++;
+      spans.push('<span class="' + cls + '">' + esc(part) + "</span>");
+    });
+    return '<div class="v" style="grid-template-columns:1fr auto"><div><div class="txt" data-verse="' + v.k + '">' + spans.join("") + "</div></div>" +
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">' +
+      '<button class="play" data-play="' + v.k + '" aria-label="استمع للآية بصوت المنشاوي">' + ICON_PLAY + "</button>" +
+      '<span class="num">' + ar(+v.k.split(":")[1]) + "</span></div></div>";
+  }
+
+  function renderSama() {
+    var k = curKey(), v = byKey[k], box = document.getElementById("samaCard");
+    var total = V.length, done = okCount();
+    var head = '<div class="today-top"><span class="daytag">تسميع · سورة ' + esc(v.surah) + "</span>" +
+      '<span class="daytag" style="background:#f6f1ee">أتقنت ' + ar(done) + " من " + ar(total) + "</span></div>" +
+      '<div class="portion">الآية ' + ar(+k.split(":")[1]) + "<small>" + esc(v.k) + "</small></div>" +
+      '<div class="verses">' + verseHTML(v) + "</div>";
+
+    var body;
+    if (!SR) {
+      body = '<div class="rule" style="margin-top:14px"><h3>هذا المتصفح لا يدعم التسميع الصوتي</h3>' +
+        '<p>التعرّف على الصوت متاح في Chrome على أندرويد وSafari على iPhone (iOS 14.5 وما بعده)، ولا يعمل في Firefox. استخدم الطريقة اليدوية: اسمع الآية من الشيخ، كرّرها بعده ثلاث مرات، ثم علّمها بنفسك.</p></div>' +
+        '<div class="controls"><button class="btn primary" data-play="' + k + '">' + ICON_PLAY + ' اسمع الشيخ</button>' +
+        '<button class="btn" id="markBtn">أتقنتها بنفسي</button></div>';
+    } else {
+      body = '<div class="controls" style="margin-top:14px">' +
+        '<button class="btn primary" data-play="' + k + '">' + ICON_PLAY + " اسمع الشيخ</button>" +
+        '<button class="btn" id="recBtn" aria-pressed="false">' + (listening ? "أوقف التسجيل" : "سجّل تسميعك") + "</button>" +
+        '<button class="btn ghost" id="markBtn">أتقنتها بنفسي</button>' +
+        "</div>" +
+        '<div class="recstate"><span class="dot' + (listening ? " live" : "") + '"></span><span id="recStateText">' +
+        (listening ? "أسمعك… اقرأ الآية" : "اضغط «سجّل تسميعك» ثم اقرأ الآية بصوت واضح") + "</span></div>" +
+        '<div class="transcript" id="transcript">' + (transcript ? esc(transcript) : "…") + "</div>" +
+        (S.tries[k] ? '<div class="tries">محاولاتك في هذه الآية: ' + ar(S.tries[k]) + "</div>" : "");
+    }
+
+    var res = "";
+    if (lastResult && lastResult.key === k) {
+      if (lastResult.pass) {
+        res = '<div class="rule" style="margin-top:14px;border-color:var(--teal-line);background:var(--teal-soft)"><h3 style="color:var(--teal)">أُتقنت ✓</h3><p>سُجّلت الآية. ننتقل إلى ما بعدها.</p></div>';
+      } else {
+        var miss = [];
+        words(v.t).forEach(function (w, i) { if (!lastResult.hit[i]) miss.push(w); });
+        res = '<div class="rule warn" style="margin-top:14px"><h3>لم أسمع بوضوح</h3><p>' +
+          (miss.length ? "الكلمات التي لم تُسمع: " + miss.map(function (w) { return "«" + esc(w) + "»"; }).join("، ") + ". " : "") +
+          "استمع للآية من الشيخ مرة أخرى، ثم أعد التسميع. لو كنت قلتها صحيحة فاضغط «قلتها صحيحة» — أذن الشيخ هي الحكم، لا هذه الصفحة.</p>" +
+          '<div class="controls"><button class="btn primary" id="retryBtn">أعد المحاولة</button>' +
+          '<button class="btn" id="forceBtn">قلتها صحيحة</button></div></div>';
+      }
+    }
+
+    var nav = '<div class="controls" style="margin-top:16px">' +
+      '<button class="btn ghost" id="prevBtn">الآية السابقة</button>' +
+      '<button class="btn ghost" id="nextBtn">تخطّي إلى التالية</button>' +
+      '<button class="btn ghost" id="jumpBtn">أول آية لم تُتقن</button></div>';
+
+    box.innerHTML = head + body + res + nav;
+
+    box.querySelectorAll("[data-play]").forEach(function (b) {
+      b.addEventListener("click", function () { playVerse(b.getAttribute("data-play")); });
+    });
+    var rb = box.querySelector("#recBtn");
+    if (rb) rb.addEventListener("click", toggleRec);
+    var mb = box.querySelector("#markBtn");
+    if (mb) mb.addEventListener("click", function () { markOk(k); });
+    var fb = box.querySelector("#forceBtn");
+    if (fb) fb.addEventListener("click", function () { markOk(k, true); });
+    var rtb = box.querySelector("#retryBtn");
+    if (rtb) rtb.addEventListener("click", function () { playVerse(k); toggleRec(); });
+    box.querySelector("#prevBtn").addEventListener("click", function () {
+      var i = idxOf(k); S.cur = V[Math.max(0, i - 1)].k; lastResult = null; save(); renderSama();
+    });
+    box.querySelector("#nextBtn").addEventListener("click", function () { advance(k); });
+    box.querySelector("#jumpBtn").addEventListener("click", function () {
+      S.cur = null; lastResult = null; save(); renderSama();
+    });
+  }
+
+  function renderState() {
+    var st = document.getElementById("recStateText");
+    var dot = document.querySelector(".recstate .dot");
+    var btn = document.getElementById("recBtn");
+    if (st) st.textContent = listening ? "أسمعك… اقرأ الآية" : "اضغط «سجّل تسميعك» ثم اقرأ الآية بصوت واضح";
+    if (dot) dot.classList.toggle("live", listening);
+    if (btn) { btn.textContent = listening ? "أوقف التسجيل" : "سجّل تسميعك"; btn.setAttribute("aria-pressed", String(listening)); }
+  }
+
+  function toggleRec() {
+    if (!rec) return;
+    if (listening) { rec.stop(); return; }
+    finalText = ""; setTranscript(""); lastResult = null;
+    try { rec.start(); listening = true; renderState(); }
+    catch (e) { toast("تعذّر بدء الاستماع. أعد المحاولة."); }
+  }
+
+  function quickScore(text) {
+    var k = curKey(), v = byKey[k];
+    if (!v) return 0;
+    return align(words(v.t).map(norm), words(text).map(norm)).score;
+  }
+
+  function evaluate(text) {
+    var k = curKey(), v = byKey[k];
+    var target = words(v.t).map(norm);
+    var spoken = words(text).map(norm);
+    var a = align(target, spoken);
+    var unmatched = a.hit.filter(function (h) { return !h; }).length;
+    var pass = target.length > 0 && unmatched / target.length <= 0.2;
+    lastResult = { key: k, hit: a.hit, pass: pass, unmatched: unmatched };
+    if (!pass) {
+      S.tries[k] = (S.tries[k] || 0) + 1; save();
+      renderSama();
+      playVerse(k);
+      toast("لم أسمع بعض الكلمات — استمع للشيخ ثم أعد.");
+      return;
+    }
+    markOk(k);
+  }
+
+  function markOk(k, forced) {
+    S.ok[k] = Date.now(); save();
+    lastResult = { key: k, hit: words(byKey[k].t).map(function () { return true; }), pass: true };
+    renderSama();
+    toast(forced ? "سُجّلت بقرارك — أذنك أصدق من الصفحة." : "أُتقنت. ننتقل للآية التالية.");
+    setTimeout(function () { advance(k); }, 900);
+  }
+
+  function advance(k) {
+    var i = idxOf(k);
+    if (i + 1 < V.length) { S.cur = V[i + 1].k; }
+    else { S.cur = k; toast("هذه آخر آية في البرنامج."); }
+    lastResult = null; save(); renderSama();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- notes ---------- */
+  var NOTES = [
+    ["ما تسمعه الصفحة", "تسمع الكلمات وتقارنها بنص الآية. لو قرأت كلمة غلط أو نسيت كلمة، تظهر لك وتُسمعك الآية من الشيخ لتعيدها. هذا هو ما تستطيعه الصفحة."],
+    ["ما لا تحكم عليه", "لا تحكم على المخارج ولا على المدود ولا الغنة ولا القلقلة ولا على نبرة الأداء. هذه تحتاج أذن شيخ يسمعك، ولا يوجد تطبيق يقوم مقامه. الصفحة لا تعطيك درجة تجويد."],
+    ["متى لا تعمل", "التعرّف على الصوت يعمل في Chrome على أندرويد وSafari على iPhone (iOS 14.5 وما بعده)، ويحتاج إنترنت وميكروفون وإذنًا من المتصفح. لا يعمل في Firefox، وحينها تظهر لك الطريقة اليدوية: اسمع، كرّر، وعلّم بنفسك."],
+    ["الخصوصية", "لا يُرسَل صوتك إلى أي مكان من هذه الصفحة، ولا يُخزَّن. المتصفح نفسه هو من يحوّل الكلام إلى نص. وعلامات الإنجاز تُحفظ على جهازك فقط."]
+  ];
+
+  function renderNotes() {
+    document.getElementById("samaNotes").innerHTML = NOTES.map(function (n) {
+      return '<div class="box"><h3>' + esc(n[0]) + "</h3><p>" + esc(n[1]) + "</p></div>";
+    }).join("");
+  }
+
+  /* ---------- tabs ---------- */
+  function showView(v) {
+    document.getElementById("view-plan").hidden = v !== "plan";
+    document.getElementById("view-sama").hidden = v !== "sama";
+    document.querySelectorAll("#tabs button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v));
+    });
+    if (v === "sama") { renderSama(); } 
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.querySelectorAll("#tabs button").forEach(function (b) {
+    b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+  });
+
+  renderNotes();
+  renderSama();
+  if (/[?&]view=sama/.test(location.search)) showView("sama");
+})();
+</script>
+</body>
+</html>
