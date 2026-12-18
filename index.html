@@ -541,12 +541,12 @@ footer a{color:var(--ink2)}
   var V = [];
   P.days.forEach(function (d) {
     d.verses.forEach(function (v) {
-      V.push({ k: v.k, t: v.t, surah: d.surahName, day: d.id });
+      V.push({ k: v.k, t: v.t, surah: d.surahName, sn: d.surah, day: d.id });
     });
   });
   var byKey = {}; V.forEach(function (v) { byKey[v.k] = v; });
   V.forEach(function (v) {
-    var tot = 0; P.days.forEach(function (d) { if (d.surah === v.surah) tot = Math.max(tot, d.to); });
+    var tot = 0; P.days.forEach(function (d) { if (d.surah === v.sn) tot = Math.max(tot, d.to); });
     v.count = tot;
   });
 
