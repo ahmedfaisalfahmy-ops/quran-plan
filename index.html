@@ -814,15 +814,22 @@ function micPermState(){
     return navigator.permissions.query({ name: "microphone" }).then(function(s){ return s.state; }, function(){ return "unknown"; });
   } catch(e){ return Promise.resolve("unknown"); }
 }
+/* نافذة الإذن ممكن تفضل معلّقة لو محدش رد، فبنقطع بعد ١٢ ثانية بدل ما الصفحة تفضل مستنية */
+function micWithTimeout(p, ms){
+  return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res({ ok: false, code: "timeout" }); }, ms || 12000); })]);
+}
+function micGum(){
+  var p;
+  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ return Promise.resolve({ ok: false, code: micErrCode(e), error: e }); }
+  return micWithTimeout(p.then(function(st){ return { ok: true, stream: st }; },
+                               function(e){ return { ok: false, code: micErrCode(e), error: e }; }));
+}
 /* Opens the mic. Called straight from a tap, so the browser shows its own prompt then. */
 function micOpen(){
   if (!micSecure()) return Promise.resolve({ ok: false, code: "insecure" });
   if (!micApiOk()) return Promise.resolve({ ok: false, code: "nosupport" });
-  var p;
-  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch(e){ return Promise.resolve({ ok: false, code: micErrCode(e), error: e }); }
-  return p.then(function(st){ return { ok: true, stream: st }; },
-                function(e){ return { ok: false, code: micErrCode(e), error: e }; });
+  return micGum();
 }
 function micHostEl(){ return document.getElementById("micHost"); }
 function micFail(e, code){
@@ -839,24 +846,22 @@ function micAllowTap(){
   if (!micSecure()) { MIC.state = "insecure"; micPaint(); return; }
   if (!micApiOk()) { MIC.state = "nosupport"; micPaint(); return; }
   MIC.state = "asking"; micPaint();
-  var p;
-  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch(e){ micFail(e); return; }
-  p.then(function(st){
-    micStopStream(st);
+  micGum().then(function(r){
+    if (!r.ok) { MIC.state = r.code; micPaint(); if (r.error) micFail(r.error, r.code); return; }
+    micStopStream(r.stream);
     MIC.state = "granted"; MIC.code = "ok"; MIC.perm = "granted";
     micPaint();
     micLevelTest();
-  }, function(e){ micFail(e); });
+  });
 }
 function micLevelTest(){
   MIC.testing = true; MIC.peak = 0; micPaint();
   if (!micSecure()) { MIC.testing = false; MIC.state = "insecure"; micPaint(); return; }
   if (!micApiOk()) { MIC.testing = false; MIC.state = "nosupport"; micPaint(); return; }
-  var p;
-  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  var pr;
+  try { pr = navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch(e){ MIC.testing = false; micFail(e); return; }
-  p.then(function(st){
+  micWithTimeout(pr).then(function(st){
     var tr = null;
     try { tr = st.getAudioTracks()[0]; } catch(e){}
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -886,7 +891,7 @@ function micLevelTest(){
       if (Date.now() - t0 < 3500) MIC.raf = requestAnimationFrame(tick); else finish();
     }
     tick();
-  }, function(e){ MIC.testing = false; micFail(e); });
+  }, function(e){ MIC.testing = false; if (e && e.code === "timeout") { MIC.state = "timeout"; micPaint(); return; } micFail(e); });
 }
 function micCopyFallback(url, done){
   try {
@@ -932,7 +937,7 @@ function micPaint(){
 
   if (st === "testing" || st === "asking") {
     title = st === "testing" ? "بجرب الميكروفون…" : "بفتح الميكروفون…";
-    note = st === "testing" ? "اتكلم بصوت عادي ٣ ثواني عشان أشوف الصوت واصل ولا لأ." : "لو كروم سأل، اختار Allow.";
+    note = st === "testing" ? "اتكلم بصوت عادي ٣ ثواني عشان أشوف الصوت واصل ولا لأ." : "لو كروم سأل، اختار Allow. لو مفيش نافذة ظاهرة، استنى ١٢ ثانية وهيرجع زرار المحاولة.";
     h = '<div class="mic wait"><div class="mic-top"><span class="mic-dot wait"></span><b>' + title + '</b></div>' +
         '<div class="mic-note">' + note + '</div><div class="mic-lvl"><i id="micLvl"></i></div></div>';
     host.innerHTML = h; micWire(); return;
@@ -971,6 +976,13 @@ function micPaint(){
     steps = ["افتح إعدادات الموبايل.",
              "التطبيقات ← كروم ← الأذونات ← الميكروفون ← السماح.",
              "ارجع للصفحة واعمل تحديث."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+  } else if (st === "timeout") {
+    dot = "wait"; cls = "wait"; title = "نافذة الإذن مفتوحة ومحدش رد";
+    note = "كروم سأل على إذن الميكروفون والنافذة مااتقفلتش. دوس «جرّب تاني» واختار Allow:";
+    steps = ["دوس «جرّب تاني» تحت.",
+             "لو ظهرت نافذة فيها Allow، دوس عليها.",
+             "لو مفيش نافذة ظاهرة خالص، افتح إعدادات الموقع من أيقونة القفل جنب العنوان."];
     actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
   } else if (st === "nodevice") {
     dot = "bad"; cls = "bad"; title = "مفيش ميكروفون متاح";
