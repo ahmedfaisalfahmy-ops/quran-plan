@@ -197,6 +197,33 @@ body.hasmini .toast{bottom:calc(var(--tabh) + 88px + env(safe-area-inset-bottom)
 /* ---------- misc ---------- */
 .hr{height:1px;background:var(--hair);margin:14px 0}
 .note{font-size:.78rem;color:var(--ink3);line-height:1.7}
+/* ---------- microphone panel ---------- */
+.micwrap{margin-top:12px}
+.mic{border:1px solid var(--hair);border-radius:14px;padding:12px;background:var(--paper)}
+.mic.ok{border-color:var(--tealline);background:var(--tealsoft)}
+.mic.bad{border-color:#efc9cc;background:var(--redsoft)}
+.mic.wait{border-color:#ecd9b6;background:var(--goldsoft)}
+.mic-top{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600}
+.mic-dot{width:9px;height:9px;border-radius:99px;background:var(--ink3);flex:none}
+.mic-dot.ok{background:var(--teal2)}
+.mic-dot.bad{background:var(--red)}
+.mic-dot.wait{background:var(--gold)}
+.mic-note{font-size:.8rem;color:var(--ink2);margin-top:6px;line-height:1.75}
+.mic-app{font-size:.78rem;color:var(--ink2);margin-top:8px;line-height:1.7;border-top:1px dashed rgba(0,0,0,.08);padding-top:8px}
+.mic-url{font-size:.76rem;color:var(--ink2);margin-top:8px;word-break:break-all;direction:ltr;text-align:left}
+.mic-code{font-size:.72rem;color:var(--ink3);margin-top:8px;direction:ltr;text-align:left;word-break:break-word}
+.msteps{margin:8px 0 0;padding-inline-start:20px;font-size:.82rem;line-height:1.9}
+.msteps li{margin-bottom:2px}
+.mrows{margin-top:8px;border-top:1px solid rgba(0,0,0,.07)}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.07)}
+.mrow b{font-weight:600}
+.mrow b.ok{color:var(--teal)}
+.mrow b.bad{color:var(--red)}
+.mrow b.wait{color:var(--gold)}
+.mic-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mic-actions .btn{flex:1;min-width:130px}
+.mic-lvl{height:6px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin-top:10px}
+.mic-lvl i{display:block;height:100%;width:0;background:var(--teal2);transition:width .1s linear}
 .empty{text-align:center;color:var(--ink3);font-size:.85rem;padding:26px 0}
 .toast{position:fixed;inset-inline:14px;bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:90;background:#241f20;color:#fff;border-radius:12px;padding:11px 14px;font-size:.85rem;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
@@ -754,13 +781,287 @@ function tasMemory(p){
   uiAudio();
 }
 
+/* ================= microphone: one place that knows the truth =================
+   Everything about the mic goes through here: asking for it on a real tap,
+   reading the browser's own permission state, testing whether sound actually
+   arrives, and showing the exact Android/Chrome fix for whichever step failed. */
+var MIC_URL = "https://ahmedfaisalfahmy-ops.github.io/quran-plan/";
+var MIC = { state: "unknown", code: "", perm: "unknown", peak: 0, label: "", errName: "", testing: false, raf: null, srCode: "", srMsg: "" };
+
+function micSecure(){
+  return (window.isSecureContext === true) || location.protocol === "https:" ||
+    /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+}
+function micApiOk(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function micIsApp(){
+  try { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+  catch(e){ return false; }
+}
+function micStopStream(st){
+  if (!st) return;
+  try { st.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); } catch(e){}
+}
+function micErrCode(e){
+  var n = (e && e.name) || "";
+  if (n === "NotAllowedError" || n === "PermissionDeniedError" || n === "SecurityError") return "denied";
+  if (n === "NotFoundError" || n === "DevicesNotFoundError" || n === "OverconstrainedError") return "nodevice";
+  if (n === "NotReadableError" || n === "TrackStartError" || n === "AbortError") return "busy";
+  return "unknown";
+}
+function micPermState(){
+  if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve("unknown");
+  try {
+    return navigator.permissions.query({ name: "microphone" }).then(function(s){ return s.state; }, function(){ return "unknown"; });
+  } catch(e){ return Promise.resolve("unknown"); }
+}
+/* Opens the mic. Called straight from a tap, so the browser shows its own prompt then. */
+function micOpen(){
+  if (!micSecure()) return Promise.resolve({ ok: false, code: "insecure" });
+  if (!micApiOk()) return Promise.resolve({ ok: false, code: "nosupport" });
+  var p;
+  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ return Promise.resolve({ ok: false, code: micErrCode(e), error: e }); }
+  return p.then(function(st){ return { ok: true, stream: st }; },
+                function(e){ return { ok: false, code: micErrCode(e), error: e }; });
+}
+function micHostEl(){ return document.getElementById("micHost"); }
+function micFail(e, code){
+  var c = code || micErrCode(e);
+  MIC.errName = (e && e.name) || "";
+  MIC.code = c; MIC.state = c;
+  micPaint();
+  micPermState().then(function(p){
+    MIC.perm = p;
+    if (c === "denied" && p === "granted") { MIC.state = "osdenied"; micPaint(); }
+  });
+}
+function micAllowTap(){
+  if (!micSecure()) { MIC.state = "insecure"; micPaint(); return; }
+  if (!micApiOk()) { MIC.state = "nosupport"; micPaint(); return; }
+  MIC.state = "asking"; micPaint();
+  var p;
+  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ micFail(e); return; }
+  p.then(function(st){
+    micStopStream(st);
+    MIC.state = "granted"; MIC.code = "ok"; MIC.perm = "granted";
+    micPaint();
+    micLevelTest();
+  }, function(e){ micFail(e); });
+}
+function micLevelTest(){
+  MIC.testing = true; MIC.peak = 0; micPaint();
+  if (!micSecure()) { MIC.testing = false; MIC.state = "insecure"; micPaint(); return; }
+  if (!micApiOk()) { MIC.testing = false; MIC.state = "nosupport"; micPaint(); return; }
+  var p;
+  try { p = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ MIC.testing = false; micFail(e); return; }
+  p.then(function(st){
+    var tr = null;
+    try { tr = st.getAudioTracks()[0]; } catch(e){}
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { micStopStream(st); MIC.testing = false; MIC.state = "granted"; micPaint(); return; }
+    var ctx, an;
+    try { ctx = new Ctx(); an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(st).connect(an); }
+    catch(e){ micStopStream(st); try { ctx && ctx.close(); } catch(x){} MIC.testing = false; MIC.state = "granted"; micPaint(); return; }
+    var buf = new Uint8Array(an.fftSize), peak = 0, t0 = Date.now();
+    function finish(){
+      if (MIC.raf) { cancelAnimationFrame(MIC.raf); MIC.raf = null; }
+      micStopStream(st);
+      try { ctx.close(); } catch(e){}
+      MIC.testing = false;
+      MIC.peak = Math.round(peak);
+      MIC.label = (tr && tr.label) || "";
+      MIC.state = peak > 2 ? "granted" : "silent";
+      micPaint();
+      if (MIC.state === "silent") toast("مفيش صوت واصل من الميكروفون");
+    }
+    function tick(){
+      an.getByteTimeDomainData(buf);
+      var m = 0, i, v;
+      for (i = 0; i < buf.length; i++){ v = buf[i] - 128; if (v < 0) v = -v; if (v > m) m = v; }
+      if (m > peak) peak = m;
+      var el = document.getElementById("micLvl");
+      if (el) el.style.width = Math.min(100, Math.round(m * 2)) + "%";
+      if (Date.now() - t0 < 3500) MIC.raf = requestAnimationFrame(tick); else finish();
+    }
+    tick();
+  }, function(e){ MIC.testing = false; micFail(e); });
+}
+function micCopyFallback(url, done){
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = url; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (ok) done(); else toast(url);
+  } catch(e){ toast(url); }
+}
+function micCopyLink(){
+  function done(){ toast("اتنسخ اللينك — الصقه في شريط كروم فوق"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(MIC_URL).then(done, function(){ micCopyFallback(MIC_URL, done); });
+  } else micCopyFallback(MIC_URL, done);
+}
+function micBtn(id, label, cls){ return '<button class="btn ' + (cls || "ghost") + '" id="' + id + '">' + label + '</button>'; }
+function micRows(rows){
+  var h = '<div class="mrows">';
+  rows.forEach(function(r){
+    h += '<div class="mrow"><span>' + esc(r[0]) + '</span><b class="' + r[1] + '">' + esc(r[2]) + '</b></div>';
+  });
+  return h + '</div>';
+}
+function micSteps(list){
+  var h = '<ol class="msteps">';
+  list.forEach(function(s){ h += '<li>' + s + '</li>'; });
+  return h + '</ol>';
+}
+function micUrlLine(){
+  return '<div class="mic-url">افتح ده في كروم: <a href="' + MIC_URL + '" target="_blank" rel="noopener">' + MIC_URL + '</a></div>';
+}
+function micAppNote(){
+  return '<div class="mic-app">لو بتفتح الصفحة من الأيقونة اللي على الشاشة، مفيش شريط عنوان أصلاً فمش هتلاقي القفل. افتح اللينك في كروم الأول وسمّح المايك، وبعد كده الأيقونة هتشتغل عادي.</div>';
+}
+function micPaint(){
+  var host = micHostEl();
+  if (!host) return;
+  var st = MIC.testing ? "testing" : MIC.state;
+  var h = "", dot = "wait", cls = "wait", title = "", note = "", steps = null, rows = null, actions = "";
+
+  if (st === "testing" || st === "asking") {
+    title = st === "testing" ? "بجرب الميكروفون…" : "بفتح الميكروفون…";
+    note = st === "testing" ? "اتكلم بصوت عادي ٣ ثواني عشان أشوف الصوت واصل ولا لأ." : "لو كروم سأل، اختار Allow.";
+    h = '<div class="mic wait"><div class="mic-top"><span class="mic-dot wait"></span><b>' + title + '</b></div>' +
+        '<div class="mic-note">' + note + '</div><div class="mic-lvl"><i id="micLvl"></i></div></div>';
+    host.innerHTML = h; micWire(); return;
+  }
+
+  if (st === "granted") {
+    h = '<div class="mic ok"><div class="mic-top"><span class="mic-dot ok"></span><b>الميكروفون شغال</b></div>' +
+        '<div class="mic-note">الإذن ممنوح' + (MIC.label ? ' · ' + esc(MIC.label) : '') + '.</div>' +
+        '<div class="mic-actions">' + micBtn("micTest", "اختبار الصوت", "ghost") + '</div></div>';
+    host.innerHTML = h; micWire(); return;
+  }
+
+  if (st === "unknown") {
+    dot = "wait"; cls = "wait"; title = "الميكروفون لسه مااتأكدش";
+    note = "دوس الزرار ده. كروم هيسألك مرة واحدة، اختار Allow، وبعدها التسميع يشتغل.";
+    actions = micBtn("micAllow", "السماح بالمايك", "primary");
+  } else if (st === "silent") {
+    dot = "bad"; cls = "bad"; title = "الإذن تمام، بس مفيش صوت واصل";
+    rows = [["إذن المتصفح", "ok", "ممنوح"], ["فتح الميكروفون", "ok", "تم"], ["وصول الصوت", "bad", "صفر"]];
+    steps = ["قرّب الموبايل من بقك واتكلم بصوت عادي، مش همس.",
+             "اتأكد إن مفيش هيدفون بلوتوث متوصل وواخد الصوت.",
+             "اقفل أي تطبيق تاني بيسجل أو في مكالمة.",
+             "دوس «اختبار الصوت» تاني واتكلم وقت الاختبار نفسه."];
+    actions = micBtn("micTest", "اختبار الصوت", "primary");
+  } else if (st === "denied") {
+    dot = "bad"; cls = "bad"; title = "كروم رافض الميكروفون للصفحة دي";
+    note = "الإذن مقفول، والصفحة نفسها سليمة. الخطوات دي بتفتحه:";
+    steps = ["دوس على أيقونة القفل (أو أيقونة الضبط) جنب العنوان فوق.",
+             "اختار <bdi>Permissions</bdi>",
+             "اختار <bdi>Microphone</bdi>، بعدين <bdi>Allow</bdi>",
+             "اعمل تحديث للصفحة، وبعد كده ارجع هنا."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+  } else if (st === "osdenied") {
+    dot = "bad"; cls = "bad"; title = "كروم نفسه ممنوع من الميكروفون";
+    note = "الإذن للصفحة ممنوح، لكن الأندرويد مانع تطبيق كروم من الميكروفون:";
+    steps = ["افتح إعدادات الموبايل.",
+             "التطبيقات ← كروم ← الأذونات ← الميكروفون ← السماح.",
+             "ارجع للصفحة واعمل تحديث."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+  } else if (st === "nodevice") {
+    dot = "bad"; cls = "bad"; title = "مفيش ميكروفون متاح";
+    note = "المتصفح مش لاقي ميكروفون على الجهاز.";
+    steps = ["افصل أي هيدفون بلوتوث وجرّب من غير مايك خارجي.",
+             "اقفل التطبيقات اللي ممكن تكون واخدة الميكروفون.",
+             "اعمل ريستارت للموبايل وجرّب تاني."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary");
+  } else if (st === "busy") {
+    dot = "bad"; cls = "bad"; title = "الميكروفون مشغول";
+    note = "تطبيق تاني فاتح الميكروفون دلوقتي.";
+    steps = ["اقفل أي مكالمة أو تسجيل صوت أو فيديو.",
+             "اقفل واتساب أو أي تطبيق بيسجل في الخلفية.",
+             "ارجع هنا ودوس «جرّب تاني»."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary");
+  } else if (st === "insecure") {
+    dot = "bad"; cls = "bad"; title = "الصفحة مش على اتصال آمن";
+    note = "كروم مش بيفتح الميكروفون إلا على https. افتح اللينك ده:";
+    actions = micBtn("micCopy", "انسخ اللينك", "primary");
+  } else if (st === "nosupport") {
+    dot = "bad"; cls = "bad"; title = "المتصفح مش بيدعم الميكروفون";
+    note = "افتح اللينك في كروم، مش من متصفح جوه تطبيق تاني.";
+    actions = micBtn("micCopy", "انسخ اللينك", "primary");
+  } else if (st === "srfail") {
+    dot = "bad"; cls = "bad"; title = "الميكروفون شغال، بس خدمة التعرف على الصوت فشلت";
+    rows = [["إذن المتصفح", "ok", "ممنوح"],
+            ["الميكروفون", "ok", "شغال — اتأكدت منه دلوقتي"],
+            ["التعرف على الصوت", "bad", esc(MIC.srCode || "فشل")]];
+    steps = ["اتأكد إن فيه اتصال بالإنترنت.",
+             "اتأكد إن تطبيق جوجل موجود ومحدّث على الموبايل (التعرف على الصوت بيستخدمه).",
+             "لو لسه بيفشل، استخدم «بالتسجيل» — بيسجل صوتك بالميكروفون نفسه من غير خدمة التعرف."];
+    actions = micBtn("micToRecord", "حوّل على التسجيل", "primary") + micBtn("micAllow", "جرّب تاني", "ghost");
+  } else {
+    dot = "bad"; cls = "bad"; title = "الميكروفون مشتغلش";
+    note = "الخطأ: " + esc(MIC.errName || "غير معروف") + ". جرّب الخطوات دي:";
+    steps = ["دوس «جرّب تاني» واختار Allow لو كروم سأل.",
+             "لو حصل نفس الحاجة: اقفل الصفحة وافتحها من جديد.",
+             "لو لسه: اعمل ريستارت للموبايل، وبعدها جرّب."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+  }
+
+  h = '<div class="mic ' + cls + '"><div class="mic-top"><span class="mic-dot ' + dot + '"></span><b>' + esc(title) + '</b></div>';
+  if (note) h += '<div class="mic-note">' + esc(note) + '</div>';
+  if (rows) h += micRows(rows);
+  if (steps) h += micSteps(steps);
+  if (st === "srfail" && micIsApp()) h += '<div class="mic-app">إنت فاتح التطبيق المثبت. التعرف على الصوت بيرفض جوه التطبيق في حالات كتير، حتى لما الميكروفون مسموح. افتح نفس اللينك في كروم للتحقق الآلي، أو استخدم «بالتسجيل» هنا في التطبيق.</div>';
+  if (st === "srfail" && MIC.srMsg) h += '<div class="mic-code">' + esc(MIC.srMsg) + '</div>';
+  if (st === "denied" || st === "osdenied") h += micUrlLine() + micAppNote();
+  if (st === "insecure" || st === "nosupport") h += micUrlLine();
+  if (actions) h += '<div class="mic-actions">' + actions + '</div>';
+  h += '</div>';
+  host.innerHTML = h;
+  micWire();
+}
+function micWire(){
+  var host = micHostEl();
+  if (!host) return;
+  var a = host.querySelector("#micAllow");
+  if (a) a.addEventListener("click", function(){ micAllowTap(); });
+  var t = host.querySelector("#micTest");
+  if (t) t.addEventListener("click", function(){ micLevelTest(); });
+  var c = host.querySelector("#micCopy");
+  if (c) c.addEventListener("click", function(){ micCopyLink(); });
+  var r = host.querySelector("#micToRecord");
+  if (r) r.addEventListener("click", function(){ stopRecording(); tas.mode = "record"; renderTasmee(); });
+}
+/* عند الدخول على وضع معيّن، حالة خدمة التعرف القديمة مش لازم تتسرّب لوضع التسجيل */
+function micReset(){
+  MIC.srCode = ""; MIC.srMsg = "";
+  if (MIC.state === "srfail" || MIC.state === "silent" || MIC.state === "unknown" || MIC.state === "busy" || MIC.state === "nodevice") {
+    MIC.state = (MIC.perm === "granted") ? "granted" : "unknown";
+  }
+}
+function micInit(){
+  micPaint();
+  if (MIC.state === "unknown" || MIC.state === "granted") {
+    micPermState().then(function(p){
+      MIC.perm = p;
+      if (MIC.state === "unknown") MIC.state = (p === "granted") ? "granted" : (p === "denied" ? "denied" : "unknown");
+      micPaint();
+    });
+  }
+}
+
 /* --- mode 2: record yourself, then compare --- */
 function recSupported(){ return !!(navigator.mediaDevices && window.MediaRecorder); }
 function tasRecord(p){
   var vs = DATA.pages[p-1];
   var body = '<div class="card"><div class="sec-h" style="margin:0 0 8px"><h2 style="font-size:.95rem">تسميع بالتسجيل</h2><span id="recTime">٠:٠٠</span></div>' +
     (recSupported()
-      ? '<button class="btn primary block" id="recBtn">ابدأ التسجيل</button><div id="recNote" class="note" style="margin-top:8px">سيطلب المتصفح إذن الميكروفون أول مرة.</div>'
+      ? '<button class="btn primary block" id="recBtn">ابدأ التسجيل</button><div id="recNote" class="note" style="margin-top:8px">سيطلب المتصفح إذن الميكروفون أول مرة.</div><div id="micHost" class="micwrap"></div>'
       : '<div class="banner bad"><span>هذا المتصفح لا يدعم التسجيل. استخدم «من الذاكرة».</span></div>') +
     '<div id="recPlayerHost" style="margin-top:12px"></div>' +
     '<div class="hr"></div>' +
@@ -780,6 +1081,8 @@ function tasRecord(p){
   });
   $("#markOk").addEventListener("click", function(){ markPage(p, vs.length, vs.length); renderTasmee(); });
   $("#markBad").addEventListener("click", function(){ markPage(p, Math.max(0, Math.round(vs.length/2)), vs.length); renderTasmee(); });
+  micReset();
+  micInit();
   uiAudio();
 }
 function startRecording(){
@@ -811,9 +1114,8 @@ function startRecording(){
       var el = $("#recTime"); if (el) el.textContent = ar(m) + ":" + ar(("0"+x).slice(-2));
     }, 500);
   }).catch(function(e){
-    var msg = "لم يُسمح بالميكروفون. من إعدادات سفاري: الموقع ← الميكروفون ← السماح، ثم أعد المحاولة.";
-    if (e && e.name === "NotFoundError") msg = "لم أجد ميكروفونًا على هذا الجهاز.";
-    showBanner(msg, "إعادة المحاولة", function(){ startRecording(); }, true);
+    micFail(e);
+    showBanner("الميكروفون مشتغلش (" + ((e && e.name) || "خطأ غير معروف") + "). الكارت فوق فيه سبب المشكلة وخطوات الحل.", "إعادة المحاولة", function(){ startRecording(); }, true);
   });
 }
 function stopRecording(){
@@ -861,13 +1163,14 @@ function tasAuto(p){
   var body = '<div class="card"><div class="sec-h" style="margin:0 0 8px"><h2 style="font-size:.95rem">تحقق آلي بالكلمات</h2><span id="autoScore">—</span></div>' +
     '<div class="note" style="margin-bottom:10px">اضغط «ابدأ»، ثم سمِّع الصفحة بصوت واضح. سيتوقف الاستماع وحده عند السكوت.</div>' +
     '<button class="btn primary block" id="autoBtn">ابدأ التسميع</button>' +
+    '<div id="micHost" class="micwrap"></div>' +
     '<div class="tstate"><span id="autoState">جاهز</span></div>' +
     '<div class="note" id="autoText" style="margin-top:10px"></div>' +
     '<div id="autoResult" style="margin-top:12px"></div>' +
     '<div id="bannerHost"></div>' + transportHTML(S.rep) + '</div>' +
     '<div class="card"><div class="mushaf" id="autoMushaf">' + mushafHTML(p) + '</div></div>';
   $("#tasBody").innerHTML = body;
-  wireTransport($("#tasBody")); wireMushaf($("#tasBody")); uiAudio();
+  wireTransport($("#tasBody")); wireMushaf($("#tasBody")); micReset(); micInit(); uiAudio();
   var target = [];
   vs.forEach(function(v){ words(v[1]).forEach(function(w){ target.push({ w:w, k:v[0] }); }); });
   var finalText = "", stopTimer = null;
@@ -887,9 +1190,7 @@ function tasAuto(p){
       '<div class="btnrow"><button class="btn primary" id="autoSave">سجّل هذه النتيجة</button></div></div>';
     $("#autoSave").addEventListener("click", function(){ markPage(p, ok, tw.length); renderTasmee(); });
   }
-  $("#autoBtn").addEventListener("click", function(){
-    if (!SR) return;
-    if (tas.sr && tas.listening) { try { tas.sr.stop(); } catch(e){} return; }
+  function startSR(){
     if (!tas.sr) {
       tas.sr = new SR(); tas.sr.lang = "ar-SA"; tas.sr.continuous = true; tas.sr.interimResults = true; tas.sr.maxAlternatives = 3;
       tas.sr.onresult = function(e){
@@ -907,10 +1208,20 @@ function tasAuto(p){
       };
       tas.sr.onerror = function(e){
         tas.listening = false;
-        var m = "توقّف الاستماع (" + e.error + ").";
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") m = "المتصفح لم يأذن بالميكروفون. اسمح به ثم أعد المحاولة.";
-        if (e.error === "no-speech") m = "لم أسمع صوتًا — قرّب الميكروفون وابدأ.";
-        if (e.error === "network") m = "التعرّف على الصوت يحتاج اتصالًا بالإنترنت.";
+        var code = (e && e.error) || "unknown";
+        MIC.srCode = code;
+        MIC.srMsg = "كود الخطأ من المتصفح: " + code + ((e && e.message) ? " — " + e.message : "");
+        var m = "توقّف الاستماع (كود: " + code + ").";
+        if (code === "no-speech") {
+          m = "لم أسمع صوتًا — قرّب الميكروفون وابدأ.";
+        } else {
+          /* الميكروفون اتأكد إنه شغال قبل التشغيل، فالرفض هنا من خدمة التعرف نفسها */
+          MIC.state = "srfail";
+          micPaint();
+          if (code === "not-allowed" || code === "service-not-allowed") m = "الميكروفون مسموح وشغال، لكن خدمة التعرف على الصوت رفضت (كود: " + code + ").";
+          else if (code === "audio-capture") m = "مفيش ميكروفون متاح للاستماع (كود: " + code + ").";
+          else if (code === "network") m = "خدمة التعرف على الصوت محتاجة إنترنت والاتصال فشل (كود: " + code + ").";
+        }
         showBanner(m, "إعادة المحاولة", function(){ $("#autoBtn").click(); }, true);
         var s=$("#autoState"); if (s) s.textContent = "متوقف";
         var b=$("#autoBtn"); if (b) b.textContent = "ابدأ التسميع";
@@ -927,6 +1238,27 @@ function tasAuto(p){
     tas.listening = true;
     $("#autoBtn").textContent = "أوقف الاستماع";
     $("#autoState").innerHTML = '<span class="rec-dot"></span> يستمع…';
+  }
+  $("#autoBtn").addEventListener("click", function(){
+    if (!SR) return;
+    if (tas.sr && tas.listening) { try { tas.sr.stop(); } catch(e){} return; }
+    if (tas.micBusy) return;
+    tas.micBusy = true;
+    var s0 = $("#autoState"); if (s0) s0.textContent = "بفتح الميكروفون…";
+    /* الفحص بيحصل الأول: لو الميكروفون نفسه مقفول، المشكلة إذن.
+       ولو الميكروفون فتح تمام والتعرف على الصوت هو اللي رفض، الرسالة بتقول كده. */
+    micOpen().then(function(r){
+      tas.micBusy = false;
+      if (!r.ok) {
+        micFail(r.error, r.code);
+        if (s0) s0.textContent = "الميكروفون مقفول";
+        var b0 = $("#autoBtn"); if (b0) b0.textContent = "ابدأ التسميع";
+        return;
+      }
+      micStopStream(r.stream);
+      MIC.state = "granted"; MIC.code = "ok"; MIC.perm = "granted"; micPaint();
+      startSR();
+    });
   });
 }
 
