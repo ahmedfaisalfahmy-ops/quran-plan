@@ -1203,11 +1203,13 @@ function tasAuto(p){
             finalText += " " + best;
           } else interim += " " + r[0].transcript;
         }
+        clearTimeout(tas.watchdog);
         var el = $("#autoText"); if (el) el.textContent = (finalText + " " + interim).trim();
         clearTimeout(stopTimer); stopTimer = setTimeout(function(){ if (tas.listening) { try { tas.sr.stop(); } catch(e){} } }, 4500);
       };
       tas.sr.onerror = function(e){
         tas.listening = false;
+        clearTimeout(tas.watchdog);
         var code = (e && e.error) || "unknown";
         MIC.srCode = code;
         MIC.srMsg = "كود الخطأ من المتصفح: " + code + ((e && e.message) ? " — " + e.message : "");
@@ -1228,6 +1230,7 @@ function tasAuto(p){
       };
       tas.sr.onend = function(){
         tas.listening = false;
+        clearTimeout(tas.watchdog);
         var s=$("#autoState"); if (s) s.textContent = "انتهى الاستماع";
         var b=$("#autoBtn"); if (b) b.textContent = "أعد التسميع";
         if (finalText.trim()) evaluate(finalText);
@@ -1238,6 +1241,14 @@ function tasAuto(p){
     tas.listening = true;
     $("#autoBtn").textContent = "أوقف الاستماع";
     $("#autoState").innerHTML = '<span class="rec-dot"></span> يستمع…';
+    /* لو الخدمة ماوصلش منها ولا كلمة في ١٥ ثانية، نقولها بدل ما الصفحة تفضل ساكتة */
+    clearTimeout(tas.watchdog);
+    tas.watchdog = setTimeout(function(){
+      if (!tas.listening) return;
+      try { tas.sr.stop(); } catch(e){}
+      var s = $("#autoState"); if (s) s.textContent = "مفيش كلام وصل";
+      showBanner("مفيش أي كلام وصل للتعرف على الصوت. لو التسجيل بيشتغل عادي، المشكلة في خدمة التعرف مش في الميكروفون.", "إعادة المحاولة", function(){ $("#autoBtn").click(); }, true);
+    }, 15000);
   }
   $("#autoBtn").addEventListener("click", function(){
     if (!SR) return;
