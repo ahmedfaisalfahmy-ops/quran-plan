@@ -1,0 +1,20 @@
+{
+  "name": "خطة حفظ القرآن — صفحتان كل يوم",
+  "short_name": "حفظ القرآن",
+  "description": "برنامج حفظ المصحف كاملًا: صفحتان كل يوم، مراجعة قريبة ومتوسطة وبعيدة، تسميع، وتلاوة المنشاوي لكل آية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/quran-plan/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f7f3ee",
+  "theme_color": "#f7f3ee",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

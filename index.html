@@ -9,6 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="application-name" content="خطة حفظ القرآن">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حفظ القرآن">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
   --bg:#f7f3ee; --paper:#fffdfa; --ink:#1f1a1b; --ink2:#6a6366; --ink3:#9c9598;
@@ -192,6 +201,17 @@ body.hasmini .toast{bottom:calc(var(--tabh) + 88px + env(safe-area-inset-bottom)
 .toast{position:fixed;inset-inline:14px;bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:90;background:#241f20;color:#fff;border-radius:12px;padding:11px 14px;font-size:.85rem;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
 @media (min-width:620px){.mushaf{font-size:1.78rem}}
+
+/* ---------- install bar ---------- */
+.ib{max-width:760px;margin:10px auto 0;padding:0 14px}
+.ib-in{display:flex;align-items:center;gap:10px;background:var(--tealsoft);border:1px solid var(--tealline);border-radius:14px;padding:10px 12px}
+.ib-txt b{display:block;font-size:.86rem;font-weight:600;line-height:1.5}
+.ib-txt span{display:block;font-size:.76rem;color:var(--ink2);line-height:1.5}
+.ib-b{margin-inline-start:auto;display:flex;gap:8px;flex:none}
+.ib-b button{border:0;border-radius:10px;padding:8px 13px;font-size:.8rem;font-weight:600;cursor:pointer}
+.ib-b .ok{background:var(--teal);color:#fff}
+.ib-b .no{background:transparent;color:var(--ink2)}
+.ib[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -201,6 +221,18 @@ body.hasmini .toast{bottom:calc(var(--tabh) + 88px + env(safe-area-inset-bottom)
     <div class="topstat"><span class="dotp"></span><span id="hdrStat">—</span></div>
   </div>
 </header>
+<div class="ib" id="installBar" hidden>
+  <div class="ib-in">
+    <div class="ib-txt">
+      <b>ثبّت البرنامج على شاشتك</b>
+      <span>يفتح على طول من غير متصفح، ويشتغل بدون نت.</span>
+    </div>
+    <div class="ib-b">
+      <button class="ok" id="installBtn" type="button">تثبيت</button>
+      <button class="no" id="installNo" type="button">بعدين</button>
+    </div>
+  </div>
+</div>
 <main class="wrap" id="app"></main>
 <div class="mini" id="mini">
   <button class="mb" data-role="mini-toggle" aria-label="تشغيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
@@ -1015,6 +1047,35 @@ go(S.lastTab || "today");
   try { history.replaceState({ qp:p }, "", location.href); } catch(e){}
 })();
 uiAudio();
+
+/* ================= تثبيت التطبيق على الموبايل ================= */
+/* service worker بسيط: يخلي كروم يعتبر الصفحة تطبيق قابل للتثبيت، وتفتح بدون نت */
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function(){});
+  });
+})();
+/* زرار التثبيت: يظهر لو المتصفح عرضه، ويختفي لو التطبيق متثبت بالفعل */
+(function(){
+  var deferred = null, bar = document.getElementById("installBar");
+  if (!bar) return;
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if (standalone) return;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferred = e; bar.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){ deferred = null; bar.hidden = true; });
+  var btn = document.getElementById("installBtn");
+  if (btn) btn.addEventListener("click", function(){
+    if (!deferred) { bar.hidden = true; return; }
+    var ev = deferred; deferred = null; bar.hidden = true;
+    ev.prompt();
+    try { ev.userChoice.then(function(){}, function(){}); } catch(e){}
+  });
+  var no = document.getElementById("installNo");
+  if (no) no.addEventListener("click", function(){ bar.hidden = true; });
+})();
 
 </script>
 </body>
