@@ -733,6 +733,7 @@ NativeSR.prototype.start = function(){
   var self = this;
   window.__hifzSR = {
     state: function(){},
+    diag: function(){ try { if (typeof paintNativeDiag === "function") paintNativeDiag(); } catch(e){} },
     partial: function(t){ self._emit(t, false); },
     final: function(t){ self._emit(t, true); },
     error: function(code, name, msg){
@@ -760,6 +761,37 @@ NativeSR.prototype._emit = function(text, isFinal){
 NativeSR.prototype.stop = function(){ try { if (NATIVE) NATIVE.stop(); } catch(e){} };
 NativeSR.prototype.abort = function(){ this._live = false; try { if (NATIVE) NATIVE.cancel(); } catch(e){} };
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition || (NATIVE ? NativeSR : null);
+
+/* --- what the phone itself says about the mic and the recogniser --- */
+function nativeFacts(){
+  if (!NATIVE) return null;
+  try { return JSON.parse(NATIVE.info()); } catch(e){ return null; }
+}
+function paintNativeDiag(){
+  var host = document.getElementById("nativeDiag");
+  if (!host) return;
+  var nf = nativeFacts();
+  if (!nf) { host.innerHTML = ""; return; }
+  var svc = (nf.services && nf.services.length) ? nf.services.join("\n") : "مفيش";
+  var loc = nf.locale || "ar-SA";
+  var locTxt = nf.localeSupport === "available" ? "مدعومة"
+    : nf.localeSupport === "unavailable" ? "مش متاحة"
+    : nf.localeSupport === "not_supported" ? "مش مدعومة"
+    : nf.localeSupport === "unknown" ? "لسه مااتأكدتش"
+    : String(nf.localeSupport || "—");
+  var rows = [
+    ["إذن الميكروفون في التطبيق", nf.permission === "granted" ? "ok" : "bad", nf.permission === "granted" ? "ممنوح" : "ممنوع"],
+    ["خدمة التعرف موجودة", nf.available ? "ok" : "bad", nf.available ? "أيوه" : "لأ"],
+    ["اللغة المطلوبة", "wait", loc + " — " + locTxt],
+    ["آخر كود خطأ", nf.lastError ? "bad" : "wait", nf.lastError ? (nf.lastError + " · " + (nf.lastErrorName || "")) : "مفيش"],
+    ["جلسات اتجرّبت", "wait", String(nf.sessions || 0)]
+  ];
+  var h = '<div class="note" style="margin-bottom:8px">تشخيص من التطبيق نفسه (أندرويد ' + nf.sdk + '):</div>' + micRows(rows) +
+    '<div class="note" style="margin-top:8px">خدمات التعرف: <bdi>' + esc(svc) + '</bdi></div>';
+  if (nf.lastErrorText) h += '<div class="mic-code">' + esc(nf.lastErrorText) + '</div>';
+  host.innerHTML = h;
+}
+
 var tas = { mode: "memory", rec: null, chunks: [], stream: null, url: null, t0: 0, timer: null, revealed: {}, sr: null, listening: false, text: "", ok: 0, bad: 0, idx: 0 };
 
 function tasmeePage(){ var p = S.lastPage || dayPages(todayDay())[0]; return Math.min(Math.max(1,p), TOTAL_PAGES); }
@@ -990,6 +1022,13 @@ function micPaint(){
   if (!host) return;
   var app = micInApp(), who = micWho();
   var st = MIC.testing ? "testing" : MIC.state;
+  /* الحقيقة من التطبيق نفسه بتغلب أي استنتاج من الصفحة:
+     الإذن، وخدمة التعرف، والحالة اللي الصفحة وصلتلها — تلات حقائق منفصلة */
+  var nf = app ? nativeFacts() : null;
+  if (nf && st !== "testing" && st !== "asking") {
+    if (nf.permission !== "granted") st = "denied";
+    else if (!nf.available) st = "noservice";
+  }
   var h = "", dot = "wait", cls = "wait", title = "", note = "", steps = null, rows = null, actions = "";
 
   if (st === "testing" || st === "asking") {
@@ -1019,6 +1058,15 @@ function micPaint(){
              "اقفل أي تطبيق تاني بيسجل أو في مكالمة.",
              "دوس «اختبار الصوت» تاني واتكلم وقت الاختبار نفسه."];
     actions = micBtn("micTest", "اختبار الصوت", "primary");
+  } else if (st === "noservice") {
+    dot = "bad"; cls = "bad"; title = "الميكروفون مسموح، بس مفيش خدمة تعرف على الصوت";
+    rows = [["إذن الميكروفون في التطبيق", "ok", "ممنوح"],
+            ["خدمة التعرف على الصوت", "bad", "مش موجودة"]];
+    steps = ["اتأكد إن تطبيق جوجل متثبت على الموبايل ومحدّث.",
+             "افتح إعدادات الموبايل ← التطبيقات ← جوجل ← فعّله لو متعطّل.",
+             "بعد كده دوس «جرّب تاني».",
+             "ولو لسه: استخدم «بالتسجيل» — بيسجل صوتك من غير خدمة التعرف."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micToRecord", "حوّل على التسجيل", "ghost");
   } else if (st === "denied") {
     dot = "bad"; cls = "bad"; title = app ? "التطبيق ممنوع من الميكروفون" : "كروم رافض الميكروفون للصفحة دي";
     note = app ? "الإذن مقفول من إعدادات الموبايل، والصفحة نفسها سليمة. الخطوات دي بتفتحه:" : "الإذن مقفول، والصفحة نفسها سليمة. الخطوات دي بتفتحه:";
@@ -1030,7 +1078,7 @@ function micPaint(){
          "اختار <bdi>Permissions</bdi>",
          "اختار <bdi>Microphone</bdi>، بعدين <bdi>Allow</bdi>",
          "اعمل تحديث للصفحة، وبعد كده ارجع هنا."];
-    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app && NATIVE ? micBtn("micSettings", "افتح صلاحيات التطبيق", "ghost") : "") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   } else if (st === "osdenied") {
     dot = "bad"; cls = "bad"; title = app ? "التطبيق ممنوع من الميكروفون" : "كروم نفسه ممنوع من الميكروفون";
     note = app ? "الإذن للصفحة ممنوح، لكن الأندرويد مانع التطبيق من الميكروفون:" : "الإذن للصفحة ممنوح، لكن الأندرويد مانع تطبيق كروم من الميكروفون:";
@@ -1073,7 +1121,9 @@ function micPaint(){
     actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   } else if (st === "srfail") {
     dot = "bad"; cls = "bad"; title = "الميكروفون شغال، بس خدمة التعرف على الصوت فشلت";
-    rows = [[app ? "إذن التطبيق" : "إذن المتصفح", "ok", "ممنوح"],
+    rows = [[app ? "إذن التطبيق" : "إذن المتصفح",
+             (nf ? (nf.permission === "granted" ? "ok" : "bad") : "ok"),
+             (nf ? (nf.permission === "granted" ? "ممنوح" : "ممنوع") : "ممنوح")],
             ["الميكروفون", "ok", "شغال — اتأكدت منه دلوقتي"],
             ["التعرف على الصوت", "bad", esc(MIC.srCode || "فشل")]];
     steps = ["اتأكد إن فيه اتصال بالإنترنت.",
@@ -1113,6 +1163,8 @@ function micWire(){
   if (t) t.addEventListener("click", function(){ micLevelTest(); });
   var c = host.querySelector("#micCopy");
   if (c) c.addEventListener("click", function(){ micCopyLink(); });
+  var stg = host.querySelector("#micSettings");
+  if (stg) stg.addEventListener("click", function(){ try { NATIVE.openSettings(); } catch(e){} });
   var r = host.querySelector("#micToRecord");
   if (r) r.addEventListener("click", function(){ stopRecording(); tas.mode = "record"; renderTasmee(); });
 }
@@ -1244,12 +1296,14 @@ function tasAuto(p){
     '<button class="btn primary block" id="autoBtn">ابدأ التسميع</button>' +
     '<div id="micHost" class="micwrap"></div>' +
     '<div class="tstate"><span id="autoState">جاهز</span></div>' +
+    '<div id="nativeDiag" class="card flat" style="margin-top:10px"></div>' +
     '<div class="note" id="autoText" style="margin-top:10px"></div>' +
     '<div id="autoResult" style="margin-top:12px"></div>' +
     '<div id="bannerHost"></div>' + transportHTML(S.rep) + '</div>' +
     '<div class="card"><div class="mushaf" id="autoMushaf">' + mushafHTML(p) + '</div></div>';
   $("#tasBody").innerHTML = body;
   wireTransport($("#tasBody")); wireMushaf($("#tasBody")); micReset(); micInit(); uiAudio();
+  paintNativeDiag();
   var target = [];
   vs.forEach(function(v){ words(v[1]).forEach(function(w){ target.push({ w:w, k:v[0] }); }); });
   var finalText = "", stopTimer = null;
@@ -1303,6 +1357,7 @@ function tasAuto(p){
           else if (code === "audio-capture") m = "مفيش ميكروفون متاح للاستماع (كود: " + code + ").";
           else if (code === "network") m = "خدمة التعرف على الصوت محتاجة إنترنت والاتصال فشل (كود: " + code + ").";
         }
+        paintNativeDiag();
         showBanner(m, "إعادة المحاولة", function(){ $("#autoBtn").click(); }, true);
         var s=$("#autoState"); if (s) s.textContent = "متوقف";
         var b=$("#autoBtn"); if (b) b.textContent = "ابدأ التسميع";
