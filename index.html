@@ -728,7 +728,7 @@ function renderTasmee(){
       '<button data-mode="record" aria-pressed="' + (tas.mode === "record") + '">بالتسجيل</button>' +
       (SR ? '<button data-mode="auto" aria-pressed="' + (tas.mode === "auto") + '">تحقق آلي</button>' : '') +
     '</div>' +
-    (SR ? '' : '<div class="note" style="margin-top:10px">التحقق الآلي غير متاح في المتصفح أو التطبيق اللي بتستخدمه، فالتسميع هنا إمّا من الذاكرة (تُخفي النص وتختبر نفسك) أو بالتسجيل (تسمع نفسك وتقارن).</div>') +
+    (SR ? '' : '<div class="note" style="margin-top:10px">التحقق الآلي غير متاح على سفاري في الآيفون، فالتسميع هنا إمّا من الذاكرة (تُخفي النص وتختبر نفسك) أو بالتسجيل (تسمع نفسك وتقارن).</div>') +
   '</div>';
 
   h += '<div id="tasBody"></div>';
@@ -797,6 +797,10 @@ function micIsApp(){
   try { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
   catch(e){ return false; }
 }
+/* جوه التطبيق (APK) ولا في متصفح؟ التطبيق بيضيف HifzApp للـUA، وWebView فيه wv */
+var APP_UA = /HifzApp\//i.test(navigator.userAgent) || /;\s*wv\)/i.test(navigator.userAgent);
+function micInApp(){ try { return APP_UA || micIsApp(); } catch(e){ return APP_UA; } }
+function micWho(){ return micInApp() ? "التطبيق" : "كروم"; }
 function micStopStream(st){
   if (!st) return;
   try { st.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); } catch(e){}
@@ -905,7 +909,7 @@ function micCopyFallback(url, done){
   } catch(e){ toast(url); }
 }
 function micCopyLink(){
-  function done(){ toast("اتنسخ اللينك — الصقه في شريط كروم فوق"); }
+  function done(){ toast(micInApp() ? "اتنسخ اللينك" : "اتنسخ اللينك — الصقه في شريط كروم فوق"); }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(MIC_URL).then(done, function(){ micCopyFallback(MIC_URL, done); });
   } else micCopyFallback(MIC_URL, done);
@@ -924,20 +928,22 @@ function micSteps(list){
   return h + '</ol>';
 }
 function micUrlLine(){
-  return '<div class="mic-url">افتح ده في كروم: <a href="' + MIC_URL + '" target="_blank" rel="noopener">' + MIC_URL + '</a></div>';
+  return '<div class="mic-url">' + (micInApp() ? 'اللينك: ' : 'افتح ده في كروم: ') + '<a href="' + MIC_URL + '" target="_blank" rel="noopener">' + MIC_URL + '</a></div>';
 }
 function micAppNote(){
+  if (micInApp()) return '';
   return '<div class="mic-app">لو بتفتح الصفحة من الأيقونة اللي على الشاشة، مفيش شريط عنوان أصلاً فمش هتلاقي القفل. افتح اللينك في كروم الأول وسمّح المايك، وبعد كده الأيقونة هتشتغل عادي.</div>';
 }
 function micPaint(){
   var host = micHostEl();
   if (!host) return;
+  var app = micInApp(), who = micWho();
   var st = MIC.testing ? "testing" : MIC.state;
   var h = "", dot = "wait", cls = "wait", title = "", note = "", steps = null, rows = null, actions = "";
 
   if (st === "testing" || st === "asking") {
     title = st === "testing" ? "بجرب الميكروفون…" : "بفتح الميكروفون…";
-    note = st === "testing" ? "اتكلم بصوت عادي ٣ ثواني عشان أشوف الصوت واصل ولا لأ." : "لو كروم سأل، اختار Allow. لو مفيش نافذة ظاهرة، استنى ١٢ ثانية وهيرجع زرار المحاولة.";
+    note = st === "testing" ? "اتكلم بصوت عادي ٣ ثواني عشان أشوف الصوت واصل ولا لأ." : "لو " + who + " سأل، اختار Allow. لو مفيش نافذة ظاهرة، استنى ١٢ ثانية وهيرجع زرار المحاولة.";
     h = '<div class="mic wait"><div class="mic-top"><span class="mic-dot wait"></span><b>' + title + '</b></div>' +
         '<div class="mic-note">' + note + '</div><div class="mic-lvl"><i id="micLvl"></i></div></div>';
     host.innerHTML = h; micWire(); return;
@@ -952,41 +958,49 @@ function micPaint(){
 
   if (st === "unknown") {
     dot = "wait"; cls = "wait"; title = "الميكروفون لسه مااتأكدش";
-    note = "دوس الزرار ده. كروم هيسألك مرة واحدة، اختار Allow، وبعدها التسميع يشتغل.";
+    note = "دوس الزرار ده. " + who + " هيسألك مرة واحدة، اختار Allow، وبعدها التسميع يشتغل.";
     actions = micBtn("micAllow", "السماح بالمايك", "primary");
   } else if (st === "silent") {
     dot = "bad"; cls = "bad"; title = "الإذن تمام، بس مفيش صوت واصل";
-    rows = [["إذن المتصفح", "ok", "ممنوح"], ["فتح الميكروفون", "ok", "تم"], ["وصول الصوت", "bad", "صفر"]];
+    rows = [[app ? "إذن التطبيق" : "إذن المتصفح", "ok", "ممنوح"], ["فتح الميكروفون", "ok", "تم"], ["وصول الصوت", "bad", "صفر"]];
     steps = ["قرّب الموبايل من بقك واتكلم بصوت عادي، مش همس.",
              "اتأكد إن مفيش هيدفون بلوتوث متوصل وواخد الصوت.",
              "اقفل أي تطبيق تاني بيسجل أو في مكالمة.",
              "دوس «اختبار الصوت» تاني واتكلم وقت الاختبار نفسه."];
     actions = micBtn("micTest", "اختبار الصوت", "primary");
   } else if (st === "denied") {
-    dot = "bad"; cls = "bad"; title = "كروم رافض الميكروفون للصفحة دي";
-    note = "الإذن مقفول، والصفحة نفسها سليمة. الخطوات دي بتفتحه:";
-    steps = ["دوس على أيقونة القفل (أو أيقونة الضبط) جنب العنوان فوق.",
-             "اختار <bdi>Permissions</bdi>",
-             "اختار <bdi>Microphone</bdi>، بعدين <bdi>Allow</bdi>",
-             "اعمل تحديث للصفحة، وبعد كده ارجع هنا."];
-    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+    dot = "bad"; cls = "bad"; title = app ? "التطبيق ممنوع من الميكروفون" : "كروم رافض الميكروفون للصفحة دي";
+    note = app ? "الإذن مقفول من إعدادات الموبايل، والصفحة نفسها سليمة. الخطوات دي بتفتحه:" : "الإذن مقفول، والصفحة نفسها سليمة. الخطوات دي بتفتحه:";
+    steps = app
+      ? ["افتح إعدادات الموبايل.",
+         "التطبيقات ← حفظ القرآن ← الأذونات ← الميكروفون ← السماح.",
+         "ارجع للتطبيق ودوس «جرّب تاني»."]
+      : ["دوس على أيقونة القفل (أو أيقونة الضبط) جنب العنوان فوق.",
+         "اختار <bdi>Permissions</bdi>",
+         "اختار <bdi>Microphone</bdi>، بعدين <bdi>Allow</bdi>",
+         "اعمل تحديث للصفحة، وبعد كده ارجع هنا."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   } else if (st === "osdenied") {
-    dot = "bad"; cls = "bad"; title = "كروم نفسه ممنوع من الميكروفون";
-    note = "الإذن للصفحة ممنوح، لكن الأندرويد مانع تطبيق كروم من الميكروفون:";
+    dot = "bad"; cls = "bad"; title = app ? "التطبيق ممنوع من الميكروفون" : "كروم نفسه ممنوع من الميكروفون";
+    note = app ? "الإذن للصفحة ممنوح، لكن الأندرويد مانع التطبيق من الميكروفون:" : "الإذن للصفحة ممنوح، لكن الأندرويد مانع تطبيق كروم من الميكروفون:";
     steps = ["افتح إعدادات الموبايل.",
-             "التطبيقات ← كروم ← الأذونات ← الميكروفون ← السماح.",
-             "ارجع للصفحة واعمل تحديث."];
-    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+             app ? "التطبيقات ← حفظ القرآن ← الأذونات ← الميكروفون ← السماح." : "التطبيقات ← كروم ← الأذونات ← الميكروفون ← السماح.",
+             app ? "ارجع للتطبيق ودوس «جرّب تاني»." : "ارجع للصفحة واعمل تحديث."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   } else if (st === "timeout") {
     dot = "wait"; cls = "wait"; title = "نافذة الإذن مفتوحة ومحدش رد";
-    note = "كروم سأل على إذن الميكروفون والنافذة مااتقفلتش. دوس «جرّب تاني» واختار Allow:";
-    steps = ["دوس «جرّب تاني» تحت.",
-             "لو ظهرت نافذة فيها Allow، دوس عليها.",
-             "لو مفيش نافذة ظاهرة خالص، افتح إعدادات الموقع من أيقونة القفل جنب العنوان."];
-    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+    note = who + " سأل على إذن الميكروفون والنافذة مااتقفلتش. دوس «جرّب تاني» واختار Allow:";
+    steps = app
+      ? ["دوس «جرّب تاني» تحت.",
+         "لو ظهرت نافذة فيها Allow، دوس عليها.",
+         "لو مفيش نافذة ظاهرة خالص، اقفل التطبيق من قايمة التطبيقات المفتوحة وافتحه تاني."]
+      : ["دوس «جرّب تاني» تحت.",
+         "لو ظهرت نافذة فيها Allow، دوس عليها.",
+         "لو مفيش نافذة ظاهرة خالص، افتح إعدادات الموقع من أيقونة القفل جنب العنوان."];
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   } else if (st === "nodevice") {
     dot = "bad"; cls = "bad"; title = "مفيش ميكروفون متاح";
-    note = "المتصفح مش لاقي ميكروفون على الجهاز.";
+    note = app ? "التطبيق مش لاقي ميكروفون على الجهاز." : "المتصفح مش لاقي ميكروفون على الجهاز.";
     steps = ["افصل أي هيدفون بلوتوث وجرّب من غير مايك خارجي.",
              "اقفل التطبيقات اللي ممكن تكون واخدة الميكروفون.",
              "اعمل ريستارت للموبايل وجرّب تاني."];
@@ -1000,15 +1014,15 @@ function micPaint(){
     actions = micBtn("micAllow", "جرّب تاني", "primary");
   } else if (st === "insecure") {
     dot = "bad"; cls = "bad"; title = "الصفحة مش على اتصال آمن";
-    note = "كروم مش بيفتح الميكروفون إلا على https. افتح اللينك ده:";
+    note = app ? "الصفحة مش على اتصال آمن، والميكروفون مش هيفتح." : "كروم مش بيفتح الميكروفون إلا على https. افتح اللينك ده:";
     actions = micBtn("micCopy", "انسخ اللينك", "primary");
   } else if (st === "nosupport") {
-    dot = "bad"; cls = "bad"; title = "المتصفح مش بيدعم الميكروفون";
-    note = "افتح اللينك في كروم، مش من متصفح جوه تطبيق تاني.";
-    actions = micBtn("micCopy", "انسخ اللينك", "primary");
+    dot = "bad"; cls = "bad"; title = app ? "التطبيق مش قادر يوصل للميكروفون" : "المتصفح مش بيدعم الميكروفون";
+    note = app ? "اقفل التطبيق وافتحه تاني، ولو لسه، اسمح للميكروفون من إعدادات الموبايل." : "افتح اللينك في كروم، مش من متصفح جوه تطبيق تاني.";
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   } else if (st === "srfail") {
     dot = "bad"; cls = "bad"; title = "الميكروفون شغال، بس خدمة التعرف على الصوت فشلت";
-    rows = [["إذن المتصفح", "ok", "ممنوح"],
+    rows = [[app ? "إذن التطبيق" : "إذن المتصفح", "ok", "ممنوح"],
             ["الميكروفون", "ok", "شغال — اتأكدت منه دلوقتي"],
             ["التعرف على الصوت", "bad", esc(MIC.srCode || "فشل")]];
     steps = ["اتأكد إن فيه اتصال بالإنترنت.",
@@ -1018,10 +1032,10 @@ function micPaint(){
   } else {
     dot = "bad"; cls = "bad"; title = "الميكروفون مشتغلش";
     note = "الخطأ: " + esc(MIC.errName || "غير معروف") + ". جرّب الخطوات دي:";
-    steps = ["دوس «جرّب تاني» واختار Allow لو كروم سأل.",
+    steps = ["دوس «جرّب تاني» واختار Allow لو " + who + " سأل.",
              "لو حصل نفس الحاجة: اقفل الصفحة وافتحها من جديد.",
              "لو لسه: اعمل ريستارت للموبايل، وبعدها جرّب."];
-    actions = micBtn("micAllow", "جرّب تاني", "primary") + micBtn("micCopy", "انسخ اللينك", "ghost");
+    actions = micBtn("micAllow", "جرّب تاني", "primary") + (app ? "" : micBtn("micCopy", "انسخ اللينك", "ghost"));
   }
 
   h = '<div class="mic ' + cls + '"><div class="mic-top"><span class="mic-dot ' + dot + '"></span><b>' + esc(title) + '</b></div>';
@@ -1030,8 +1044,8 @@ function micPaint(){
   if (steps) h += micSteps(steps);
   if (st === "srfail" && micIsApp()) h += '<div class="mic-app">إنت فاتح التطبيق المثبت. التعرف على الصوت بيرفض جوه التطبيق في حالات كتير، حتى لما الميكروفون مسموح. افتح نفس اللينك في كروم للتحقق الآلي، أو استخدم «بالتسجيل» هنا في التطبيق.</div>';
   if (st === "srfail" && MIC.srMsg) h += '<div class="mic-code">' + esc(MIC.srMsg) + '</div>';
-  if (st === "denied" || st === "osdenied") h += micUrlLine() + micAppNote();
-  if (st === "insecure" || st === "nosupport") h += micUrlLine();
+  if (st === "denied" || st === "osdenied") { if (!app) h += micUrlLine(); h += micAppNote(); }
+  if ((st === "insecure" || st === "nosupport") && !app) h += micUrlLine();
   if (actions) h += '<div class="mic-actions">' + actions + '</div>';
   h += '</div>';
   host.innerHTML = h;
@@ -1073,8 +1087,8 @@ function tasRecord(p){
   var vs = DATA.pages[p-1];
   var body = '<div class="card"><div class="sec-h" style="margin:0 0 8px"><h2 style="font-size:.95rem">تسميع بالتسجيل</h2><span id="recTime">٠:٠٠</span></div>' +
     (recSupported()
-      ? '<button class="btn primary block" id="recBtn">ابدأ التسجيل</button><div id="recNote" class="note" style="margin-top:8px">سيطلب المتصفح إذن الميكروفون أول مرة.</div><div id="micHost" class="micwrap"></div>'
-      : '<div class="banner bad"><span>هذا المتصفح لا يدعم التسجيل. استخدم «من الذاكرة».</span></div>') +
+      ? '<button class="btn primary block" id="recBtn">ابدأ التسجيل</button><div id="recNote" class="note" style="margin-top:8px">' + (micInApp() ? 'هيطلب إذن الميكروفون أول مرة.' : 'سيطلب المتصفح إذن الميكروفون أول مرة.') + '</div><div id="micHost" class="micwrap"></div>'
+      : '<div class="banner bad"><span>' + (micInApp() ? 'التطبيق مش قادر يسجل.' : 'هذا المتصفح لا يدعم التسجيل.') + ' استخدم «من الذاكرة».</span></div>') +
     '<div id="recPlayerHost" style="margin-top:12px"></div>' +
     '<div class="hr"></div>' +
     '<div class="note" style="margin-bottom:8px">بعد التسجيل: اسمع نفسك مرة، وقارنها بتلاوة المنشاوي، ثم علِّم الصفحة.</div>' +
