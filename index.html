@@ -708,7 +708,58 @@ function renderMap(){
   $$(".cell", $("#app")).forEach(function(c){ c.addEventListener("click", function(){ openPage(+c.getAttribute("data-page")); }); });
 }
 /* ================= tasmee ================= */
-var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* ===== native bridge: Android's own speech recogniser, used inside the APK =====
+   WebView has no SpeechRecognition API at all, so the app exposes HifzNative:
+   it runs android.speech.SpeechRecognizer on the phone and calls back into this
+   shim. The shim speaks the same events as the browser API, so tasAuto() below
+   keeps one code path and the page still works in a normal browser. */
+var NATIVE = (function(){ try { return (window.HifzNative && typeof window.HifzNative.start === "function") ? window.HifzNative : null; } catch(e){ return null; } })();
+function nativeErrName(code){
+  if (code === 6 || code === 7) return "no-speech";
+  if (code === 9) return "not-allowed";
+  if (code === 3) return "audio-capture";
+  if (code === 1 || code === 2) return "network";
+  if (code === 12) return "language-not-supported";
+  if (code === 13) return "language-unavailable";
+  if (code === 8) return "busy";
+  return "service-not-allowed";
+}
+function NativeSR(){
+  this.lang = "ar-SA"; this.continuous = true; this.interimResults = true; this.maxAlternatives = 3;
+  this.onresult = null; this.onerror = null; this.onend = null; this.onstart = null;
+  this._live = false;
+}
+NativeSR.prototype.start = function(){
+  var self = this;
+  window.__hifzSR = {
+    state: function(){},
+    partial: function(t){ self._emit(t, false); },
+    final: function(t){ self._emit(t, true); },
+    error: function(code, name, msg){
+      self._live = false;
+      if (self.onerror) self.onerror({ error: nativeErrName(code),
+        message: (msg || "") + " (كود أندرويد " + code + (name ? " · " + name : "") + ")",
+        code: code, engine: "android" });
+    },
+    end: function(){ self._live = false; if (self.onend) self.onend({}); }
+  };
+  this._live = true;
+  if (this.onstart) this.onstart({});
+  /* الميكروفون كان مفتوح لحظة التجربة قبل التشغيل، فبنسيبه ٣٠٠ مللي يتفضى */
+  setTimeout(function(){
+    if (!self._live) return;
+    try { NATIVE.start(self.lang || "ar-SA"); }
+    catch(e){ self._live = false; if (self.onerror) self.onerror({ error: "client", message: String(e), code: -2, engine: "android" }); }
+  }, 300);
+};
+NativeSR.prototype._emit = function(text, isFinal){
+  if (!text || !this.onresult) return;
+  var res = { 0: { transcript: text, confidence: 1 }, length: 1, isFinal: !!isFinal };
+  try { this.onresult({ resultIndex: 0, results: { 0: res, length: 1 } }); } catch(e){}
+};
+NativeSR.prototype.stop = function(){ try { if (NATIVE) NATIVE.stop(); } catch(e){} };
+NativeSR.prototype.abort = function(){ this._live = false; try { if (NATIVE) NATIVE.cancel(); } catch(e){} };
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition || (NATIVE ? NativeSR : null);
 var tas = { mode: "memory", rec: null, chunks: [], stream: null, url: null, t0: 0, timer: null, revealed: {}, sr: null, listening: false, text: "", ok: 0, bad: 0, idx: 0 };
 
 function tasmeePage(){ var p = S.lastPage || dayPages(todayDay())[0]; return Math.min(Math.max(1,p), TOTAL_PAGES); }
@@ -1042,7 +1093,9 @@ function micPaint(){
   if (note) h += '<div class="mic-note">' + esc(note) + '</div>';
   if (rows) h += micRows(rows);
   if (steps) h += micSteps(steps);
-  if (st === "srfail" && micIsApp()) h += '<div class="mic-app">إنت فاتح التطبيق المثبت. التعرف على الصوت بيرفض جوه التطبيق في حالات كتير، حتى لما الميكروفون مسموح. افتح نفس اللينك في كروم للتحقق الآلي، أو استخدم «بالتسجيل» هنا في التطبيق.</div>';
+  if (st === "srfail" && micIsApp()) h += NATIVE
+    ? '<div class="mic-app">التطبيق بيستخدم خدمة التعرف على الصوت بتاعة أندرويد، مش خدمة المتصفح. لو فشلت: اتأكد إن فيه نت، وإن تطبيق جوجل على الموبايل محدّث ومفعّل. ولو لسه، استخدم «بالتسجيل» — بيسجل صوتك من غير خدمة التعرف.</div>'
+    : '<div class="mic-app">إنت فاتح التطبيق المثبت. التعرف على الصوت بيرفض جوه التطبيق في حالات كتير، حتى لما الميكروفون مسموح. افتح نفس اللينك في كروم للتحقق الآلي، أو استخدم «بالتسجيل» هنا في التطبيق.</div>';
   if (st === "srfail" && MIC.srMsg) h += '<div class="mic-code">' + esc(MIC.srMsg) + '</div>';
   if (st === "denied" || st === "osdenied") { if (!app) h += micUrlLine(); h += micAppNote(); }
   if ((st === "insecure" || st === "nosupport") && !app) h += micUrlLine();
@@ -1187,7 +1240,7 @@ function align(target, spoken){
 function tasAuto(p){
   var vs = DATA.pages[p-1];
   var body = '<div class="card"><div class="sec-h" style="margin:0 0 8px"><h2 style="font-size:.95rem">تحقق آلي بالكلمات</h2><span id="autoScore">—</span></div>' +
-    '<div class="note" style="margin-bottom:10px">اضغط «ابدأ»، ثم سمِّع الصفحة بصوت واضح. سيتوقف الاستماع وحده عند السكوت.</div>' +
+    '<div class="note" style="margin-bottom:10px">اضغط «ابدأ»، ثم سمِّع الصفحة بصوت واضح. سيتوقف الاستماع وحده عند السكوت.' + (NATIVE ? ' بيستخدم خدمة التعرف على الصوت بتاعة أندرويد.' : '') + '</div>' +
     '<button class="btn primary block" id="autoBtn">ابدأ التسميع</button>' +
     '<div id="micHost" class="micwrap"></div>' +
     '<div class="tstate"><span id="autoState">جاهز</span></div>' +
@@ -1238,7 +1291,7 @@ function tasAuto(p){
         clearTimeout(tas.watchdog);
         var code = (e && e.error) || "unknown";
         MIC.srCode = code;
-        MIC.srMsg = "كود الخطأ من المتصفح: " + code + ((e && e.message) ? " — " + e.message : "");
+        MIC.srMsg = "كود الخطأ من خدمة التعرف: " + code + ((e && e.message) ? " — " + e.message : "");
         var m = "توقّف الاستماع (كود: " + code + ").";
         if (code === "no-speech") {
           m = "لم أسمع صوتًا — قرّب الميكروفون وابدأ.";
